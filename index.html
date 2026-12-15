@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lista para el showroom</title>
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, boutique, quick to scan while standing at a counter
+   IDEA: a perfumery's tester-bar card: bottle on white, name engraved, notes laid out like ingredients
+   PICTURE: the bottles, plus a small picture beside every note
+   COLOUR and TYPE: white and plum-black ink, deep plum accent, season colours as dots; Marcellus + Manrope
+   LAYOUT: list tabs, sticky filter bar, horizontal cards; 1 column on phones, 2 on wide screens */
+:root{--bg:#fbf9fa;--card:#fff;--ink:#1d1520;--mute:#6c6070;--line:#ece4ea;--acc:#6b2458;--accbg:#f5e8f1;--chip:#f3eff2;--ok:#1f7a45}
+@supports (color:light-dark(red,red)){:root{color-scheme:light dark;--bg:light-dark(#fbf9fa,#141015);--card:light-dark(#fff,#1e1820);--ink:light-dark(#1d1520,#f1eaf0);--mute:light-dark(#6c6070,#ab9fae);--line:light-dark(#ece4ea,#2f2732);--acc:light-dark(#6b2458,#e29bd0);--accbg:light-dark(#f5e8f1,#3a2337);--chip:light-dark(#f3eff2,#28212a);--ok:light-dark(#1f7a45,#7fd6a0)}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+.tabs{max-width:1300px;margin:auto;padding:12px max(5vw,16px) 0;display:flex;gap:4px;border-bottom:1px solid var(--line)}
+.tabs a{font:600 15px Manrope,sans-serif;color:var(--mute);text-decoration:none;padding:10px 14px;border-bottom:2.5px solid transparent;margin-bottom:-1px;min-height:44px;display:inline-flex;align-items:center}
+.tabs a[aria-current=page]{color:var(--ink);border-color:var(--acc)}
+header{padding:22px max(5vw,16px) 8px;max-width:1300px;margin:auto}
+h1{font:400 clamp(32px,6vw,48px)/1.05 Marcellus,Georgia,serif;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0;font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:10px}
+.legend span{display:inline-flex;gap:5px;align-items:center}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar>div{max-width:1300px;margin:auto;padding:10px max(5vw,16px);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;background:var(--chip);border-radius:999px;padding:3px;flex:none}
+.seg button,.f{border:0;background:none;color:var(--ink);font:600 14px Manrope,sans-serif;min-height:38px;padding:0 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--card)}
+.f{flex:none;background:var(--chip);display:inline-flex;align-items:center;gap:6px}
+.f.e{font-size:18px;padding:0 10px}
+.f[aria-pressed=true]{background:var(--accbg);color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+input[type=search]{flex:1 1 200px;font:16px Manrope,sans-serif;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.Summer{background:#e9a23b}.Spring{background:#59a56b}.Fall{background:#b8642f}.Winter{background:#4c7cc4}.Day{background:#f0c84b}.Night{background:#3b2f78}.Both{background:linear-gradient(90deg,#f0c84b 50%,#3b2f78 50%)}
+main{max-width:1300px;margin:auto;padding:16px max(5vw,16px) 60px}
+h2{font:400 26px/1.1 Marcellus,Georgia,serif;margin:22px 0 12px;display:flex;align-items:baseline;gap:10px}
+h2 span{font:600 14px Manrope,sans-serif;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;padding:12px}
+.well{background:#fff;border-radius:12px;aspect-ratio:3/4;display:grid;place-items:center;overflow:hidden;align-self:start}
+.well img{width:100%;height:100%;object-fit:contain}
+.well.none{background:var(--chip);color:var(--mute);font:400 40px Marcellus,serif}
+.brand{font-size:13px;color:var(--mute);font-weight:600}
+.name{font:400 21px/1.15 Marcellus,Georgia,serif;margin:1px 0 6px}
+.tags{display:flex;flex-wrap:wrap;gap:5px 10px;font-size:13px;font-weight:600;margin-bottom:6px}
+.tags span{display:inline-flex;align-items:center;gap:5px}
+.v{font-size:14.5px;margin:0 0 8px}
+.cmp{margin:-2px 0 8px;font-size:13.5px;font-weight:700;color:var(--acc)}
+.cmp span{font-weight:600;color:var(--mute)}
+.acc{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.acc span{font-size:12.5px;background:var(--chip);border-radius:6px;padding:1px 7px}
+.ng{margin-top:6px}
+.ng b{display:block;font-size:11.5px;color:var(--mute);font-weight:700;margin-bottom:3px}
+.ng div{display:flex;flex-wrap:wrap;gap:4px}
+.nt{display:inline-flex;align-items:center;gap:5px;font-size:13px;background:var(--chip);border-radius:999px;padding:2px 9px 2px 3px}
+.nt i{font-style:normal;font-size:17px;width:24px;height:24px;border-radius:50%;background:var(--card);display:grid;place-items:center;line-height:1}
+.dupes{margin-top:10px;background:var(--accbg);border-radius:10px;padding:9px 11px;font-size:13.5px}
+.dupes b{display:block;font-size:12.5px;color:var(--acc);margin-bottom:3px}
+.dupes ul{margin:0;padding:0;list-style:none;display:grid;gap:5px}
+.dupes li>span{font-size:11.5px;font-weight:700;border-radius:5px;padding:0 6px;margin-left:6px;white-space:nowrap;background:var(--card);color:var(--mute)}
+.dupes li>span.Cercano{color:var(--ok)}
+.dupes small{display:block;color:var(--mute);font-size:12.5px}
+.act{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 10px;border-top:1px solid var(--line);padding-top:10px;align-items:center}
+.rate{display:flex;gap:4px}
+.rate button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:none;font-size:22px;cursor:pointer;filter:grayscale(1);opacity:.55;transition:transform .15s}
+.rate button:hover{opacity:.9;filter:none}
+.rate button[aria-pressed=true]{filter:none;opacity:1;background:var(--accbg);border-color:var(--acc);transform:scale(1.08)}
+.rl{font-size:13.5px;font-weight:700;color:var(--acc)}
+.go{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}
+.go:after{content:' →'}
+.card{scroll-margin-top:150px}
+.card.flash{box-shadow:0 0 0 3px var(--acc);transition:box-shadow .3s}
+.act a{margin-left:auto;font-size:13px;color:var(--mute)}
+.empty{color:var(--mute);padding:30px 0}
+html:not(.js) .bar,html:not(.js) .rate,html:not(.js) .legend{display:none}
+.stitle{font:400 clamp(30px,5vw,42px)/1.1 Marcellus,Georgia,serif;margin:36px 0 0;padding-top:20px;border-top:1px solid var(--line)}
+footer{max-width:1300px;margin:auto;padding:0 max(5vw,16px) 40px;font-size:13px;color:var(--mute)}
+@media(max-width:600px){.card{grid-template-columns:92px minmax(0,1fr);gap:12px}.name{font-size:19px}.bar .chips{overflow-x:auto;flex-wrap:nowrap;width:100%;scrollbar-width:none}.rate button{width:42px;height:42px;font-size:21px}}
+@media(prefers-reduced-motion:reduce){.rate button{transition:none}}
+</style></head><body>
+<nav class="tabs" aria-label="Listas"><a href="#mine" data-v="mine" role="button">Mi lista</a><a href="#alejo" data-v="alejo" role="button">Elecciones de Alejo</a></nav>
+<header>
+<h1 id="ttl">Lista para el showroom</h1>
+<p class="sub" id="sub">Fotos, notas y dupes de cada perfume.</p>
+<div class="legend" id="legend"></div>
+</header>
+<div class="bar"><div>
+<div class="seg" id="gseg"></div>
+<input type="search" id="q" aria-label="Search">
+<div class="seg" id="sort"></div>
+<div class="chips" id="chips"></div>
+</div></div>
+<main id="out"><section id="mine"><h2>Para ella<span>6</span></h2><div class="grid"><article class="card" id="p-1">
+  <div class="well"><img src="img/1.jpg" alt="Club de Nuit Maleka" loading="lazy"></div>
+  <div>
+   <div class="brand">Armaf</div>
+   <div class="name">Club de Nuit Maleka</div>
+   <div class="tags"><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Fall"></i>Otoño</span><span><i class="dot Both"></i>Día y noche</span></div>
+   <p class="v">Lichi y frambuesa jugosos con un fondo atalcado de iris. Juguetón y dulce.</p>
+   <p class="cmp"><span>Huele parecido a</span> Lancôme La Vie est Belle L’Elixir, PDM Delina Exclusif</p>
+   <div class="acc"><span>Frutal</span><span>Floral</span><span>Atalcado</span><span>Dulce</span><span>Sintético</span></div>
+   <div class="ng"><b>Notas</b><div><span class="nt"><i aria-hidden="true">🍒</i>Lichi</span><span class="nt"><i aria-hidden="true">🔶</i>Ambroxan</span><span class="nt"><i aria-hidden="true">🍮</i>Praliné</span><span class="nt"><i aria-hidden="true">🍓</i>Frambuesa</span><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span><span class="nt"><i aria-hidden="true">🪻</i>Raíz de iris</span><span class="nt"><i aria-hidden="true">🪵</i>Sándalo</span><span class="nt"><i aria-hidden="true">🌶️</i>Pimienta rosa</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="1" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="1" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="1" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="1" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="1" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/Armaf/club-de-nuit-maleka" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-2">
+  <div class="well"><img src="img/2.jpg" alt="Dalal" loading="lazy"></div>
+  <div>
+   <div class="brand">Lattafa</div>
+   <div class="name">Dalal</div>
+   <div class="tags"><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Summer"></i>Verano</span><span><i class="dot Day"></i>Día</span></div>
+   <p class="v">Manzana y azahar luminosos sobre vainilla cremosa. Dulce, limpio y alegre.</p>
+   <p class="cmp"><span>Huele parecido a</span> Rabanne Million Gold for Her</p>
+   <div class="acc"><span>Dulce</span><span>Floral</span><span>Frutal</span><span>Cremoso</span><span>Fresco</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🍊</i>Mandarina</span><span class="nt"><i aria-hidden="true">🍏</i>Manzana amarilla</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🌼</i>Jazmín</span><span class="nt"><i aria-hidden="true">🌼</i>Ylang-ylang</span><span class="nt"><i aria-hidden="true">🍊</i>Azahar</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">✨</i>Almizcle</span><span class="nt"><i aria-hidden="true">🍃</i>Musgo de roble</span><span class="nt"><i aria-hidden="true">🍦</i>Vainilla</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="2" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="2" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="2" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="2" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="2" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/Lattafa/dalal" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-3">
+  <div class="well"><img src="img/3.jpg" alt="Angham" loading="lazy"></div>
+  <div>
+   <div class="brand">Lattafa</div>
+   <div class="name">Angham</div>
+   <div class="tags"><span><i class="dot Fall"></i>Otoño</span><span><i class="dot Winter"></i>Invierno</span><span><i class="dot Night"></i>Noche</span></div>
+   <p class="v">Cacao y praliné con lavanda y jengibre. Acogedor, gourmand, para una cita.</p>
+   <p class="cmp"><span>Dupe de</span> Burberry Goddess</p>
+   <div class="acc"><span>Dulce</span><span>Floral</span><span>Cremoso</span><span>Gourmand</span><span>Especiado</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🫚</i>Jengibre</span><span class="nt"><i aria-hidden="true">🍊</i>Mandarina</span><span class="nt"><i aria-hidden="true">🌶️</i>Pimienta rosa</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🪻</i>Lavanda</span><span class="nt"><i aria-hidden="true">🌼</i>Jazmín</span><span class="nt"><i aria-hidden="true">🍮</i>Praliné</span><span class="nt"><i aria-hidden="true">🍫</i>Cacao</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🍦</i>Vainilla</span><span class="nt"><i aria-hidden="true">✨</i>Almizcle</span><span class="nt"><i aria-hidden="true">🔶</i>Ámbar</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="3" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="3" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="3" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="3" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="3" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/Lattafa/angham-eau-de-parfum-1" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-4">
+  <div class="well"><img src="img/4.jpg" alt="Éclaire" loading="lazy"></div>
+  <div>
+   <div class="brand">Lattafa</div>
+   <div class="name">Éclaire</div>
+   <div class="tags"><span><i class="dot Fall"></i>Otoño</span><span><i class="dot Winter"></i>Invierno</span><span><i class="dot Both"></i>Día y noche</span></div>
+   <p class="v">Caramelo, leche y miel. Un gourmand muy dulce, como un postre.</p>
+   <p class="cmp"><span>Original. Se compara con Bianco Latte (Giardini di Toscana)</span></p>
+   <div class="acc"><span>Dulce</span><span>Gourmand</span><span>Cremoso</span><span>Sintético</span><span>Atalcado</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🍮</i>Caramelo</span><span class="nt"><i aria-hidden="true">🥛</i>Leche</span><span class="nt"><i aria-hidden="true">🍮</i>Azúcar</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🍯</i>Miel</span><span class="nt"><i aria-hidden="true">🌼</i>Flores blancas</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🍮</i>Praliné</span><span class="nt"><i aria-hidden="true">🍦</i>Vainilla</span><span class="nt"><i aria-hidden="true">✨</i>Almizcle</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="4" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="4" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="4" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="4" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="4" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/Lattafa/eclaire" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-5">
+  <div class="well"><img src="img/5.jpg" alt="Arrogate Pink" loading="lazy"></div>
+  <div>
+   <div class="brand">Assaf</div>
+   <div class="name">Arrogate Pink</div>
+   <div class="tags"><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Summer"></i>Verano</span><span><i class="dot Day"></i>Día</span></div>
+   <p class="v">Almendra suave, albaricoque y violeta. Atalcado, bonito y fácil de llevar.</p>
+   <p class="cmp"><span>Original: no encontré ningún perfume de diseñador equivalente</span></p>
+   <div class="acc"><span>Atalcado</span><span>Frutal</span><span>Floral</span><span>Dulce</span><span>Fresco</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🥜</i>Almendra</span><span class="nt"><i aria-hidden="true">🌼</i>Neroli</span><span class="nt"><i aria-hidden="true">🍊</i>Azahar</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🍑</i>Albaricoque</span><span class="nt"><i aria-hidden="true">🌼</i>Jazmín</span><span class="nt"><i aria-hidden="true">🪻</i>Violeta</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🌼</i>Jazmín</span><span class="nt"><i aria-hidden="true">✨</i>Almizcle</span><span class="nt"><i aria-hidden="true">🪵</i>Sándalo</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="5" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="5" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="5" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="5" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="5" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/assaf/arrogate-pink" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-6">
+  <div class="well"><img src="img/6.jpg" alt="Gris Erik" loading="lazy"></div>
+  <div>
+   <div class="brand">Assaf</div>
+   <div class="name">Gris Erik</div>
+   <div class="tags"><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Fall"></i>Otoño</span><span><i class="dot Day"></i>Día</span></div>
+   <p class="v">Bergamota, rosa, pachulí y musgo de roble. Amaderado floral fresco, elegante y adulto.</p>
+   <p class="cmp"><span>Dupe de</span> Dior Gris Dior</p>
+   <div class="acc"><span>Fresco</span><span>Amaderado</span><span>Especiado</span><span>Floral</span></div>
+   <div class="ng"><b>Notas</b><div><span class="nt"><i aria-hidden="true">🔶</i>Ámbar</span><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span><span class="nt"><i aria-hidden="true">🪵</i>Cedro</span><span class="nt"><i aria-hidden="true">🌼</i>Jazmín</span><span class="nt"><i aria-hidden="true">🍃</i>Musgo de roble</span><span class="nt"><i aria-hidden="true">🪵</i>Pachulí</span><span class="nt"><i aria-hidden="true">🌹</i>Rosa</span><span class="nt"><i aria-hidden="true">🪵</i>Sándalo</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="6" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="6" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="6" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="6" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="6" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/assaf/gris-erik" target="_blank" rel="noopener">Más info</a></div>
+  </article></div><h2>Para él<span>30</span></h2><div class="grid"><article class="card" id="p-7">
+  <div class="well"><img src="img/7.jpg" alt="9PM" loading="lazy"></div>
+  <div>
+   <div class="brand">Afnan</div>
+   <div class="name">9PM</div>
+   <div class="tags"><span><i class="dot Fall"></i>Otoño</span><span><i class="dot Winter"></i>Invierno</span><span><i class="dot Night"></i>Noche</span></div>
+   <p class="v">Manzana, canela y vainilla. Dulce y potente, para salir de fiesta.</p>
+   <p class="cmp"><span>Dupe de</span> JPG Ultra Male</p>
+   <div class="acc"><span>Dulce</span><span>Frutal</span><span>Sintético</span><span>Cremoso</span><span>Gourmand</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🍏</i>Manzana</span><span class="nt"><i aria-hidden="true">🪻</i>Lavanda de Provenza</span><span class="nt"><i aria-hidden="true">🌰</i>Canela</span><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🌼</i>Lirio de los valles</span><span class="nt"><i aria-hidden="true">🍊</i>Azahar</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🍦</i>Vainilla</span><span class="nt"><i aria-hidden="true">🫘</i>Haba tonka</span><span class="nt"><i aria-hidden="true">🪵</i>Pachulí</span><span class="nt"><i aria-hidden="true">🔶</i>Ámbar</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="7" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="7" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="7" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="7" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="7" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/Afnan_Perfumes/9pm" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-8">
+  <div class="well"><img src="img/8.jpg" alt="9PM Night Out" loading="lazy"></div>
+  <div>
+   <div class="brand">Afnan</div>
+   <div class="name">9PM Night Out</div>
+   <div class="tags"><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Fall"></i>Otoño</span><span><i class="dot Night"></i>Noche</span></div>
+   <p class="v">Pitahaya, manzana y coñac sobre toffee y ante. Frutal y dulce, de fiesta.</p>
+   <p class="cmp"><span>Huele parecido a</span> Azzaro The Most Wanted Parfum, JPG Le Beau Le Parfum</p>
+   <div class="acc"><span>Frutal</span><span>Dulce</span><span>Sintético</span><span>Fresco</span><span>Amaderado</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🍇</i>Pitahaya</span><span class="nt"><i aria-hidden="true">🍏</i>Manzana</span><span class="nt"><i aria-hidden="true">🥃</i>Coñac</span><span class="nt"><i aria-hidden="true">🪻</i>Lavanda</span><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🌰</i>Cardamomo</span><span class="nt"><i aria-hidden="true">🪵</i>Cedro</span><span class="nt"><i aria-hidden="true">✨</i>Mahonial</span><span class="nt"><i aria-hidden="true">🧥</i>Ante</span><span class="nt"><i aria-hidden="true">🍮</i>Toffee</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🪵</i>Akigalawood</span><span class="nt"><i aria-hidden="true">🔶</i>Ambrofix</span><span class="nt"><i aria-hidden="true">🪵</i>Pachulí</span><span class="nt"><i aria-hidden="true">🫘</i>Haba tonka</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="8" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="8" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="8" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="8" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="8" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/Afnan_Perfumes/9pm-night-out" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-9">
+  <div class="well"><img src="img/9.jpg" alt="Checkmate King" loading="lazy"></div>
+  <div>
+   <div class="brand">Armaf</div>
+   <div class="name">Checkmate King</div>
+   <div class="tags"><span><i class="dot Fall"></i>Otoño</span><span><i class="dot Winter"></i>Invierno</span><span><i class="dot Night"></i>Noche</span></div>
+   <p class="v">Ciruela y castaña sobre sándalo atalcado. Cálido, dulce y acogedor.</p>
+   <p class="cmp"><span>Dupe de</span> JPG Scandal pour Homme Absolu</p>
+   <div class="acc"><span>Dulce</span><span>Atalcado</span><span>Cremoso</span><span>Amaderado</span><span>Gourmand</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🍇</i>Notas frutales</span><span class="nt"><i aria-hidden="true">🍑</i>Ciruela mirabel</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🌰</i>Castaña</span><span class="nt"><i aria-hidden="true">🍮</i>Notas gourmand</span><span class="nt"><i aria-hidden="true">🌰</i>Notas especiadas</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🔶</i>Ámbar</span><span class="nt"><i aria-hidden="true">🕯️</i>Notas balsámicas</span><span class="nt"><i aria-hidden="true">☁️</i>Notas atalcadas</span><span class="nt"><i aria-hidden="true">🪵</i>Sándalo</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="9" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="9" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="9" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="9" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="9" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/Armaf/king" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-10">
+  <div class="well"><img src="img/10.jpg" alt="Vulcan (Black Friday)" loading="lazy"></div>
+  <div>
+   <div class="brand">French Avenue</div>
+   <div class="name">Vulcan (Black Friday)</div>
+   <div class="tags"><span><i class="dot Fall"></i>Otoño</span><span><i class="dot Winter"></i>Invierno</span><span><i class="dot Night"></i>Noche</span></div>
+   <p class="v">Manzana especiada, azafrán y cuero ahumado. Oscuro y atrevido.</p>
+   <p class="cmp"><span>Dupe de</span> Xerjoff Tony Iommi Deified</p>
+   <div class="acc"><span>Cuero</span><span>Especiado</span><span>Ahumado</span><span>Oriental</span><span>Floral</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🌰</i>Canela</span><span class="nt"><i aria-hidden="true">🏵️</i>Azafrán</span><span class="nt"><i aria-hidden="true">🍏</i>Manzana</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🧥</i>Cuero</span><span class="nt"><i aria-hidden="true">🌹</i>Rosa</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🍃</i>Musgo</span><span class="nt"><i aria-hidden="true">🪵</i>Papiro</span><span class="nt"><i aria-hidden="true">🪵</i>Pachulí</span><span class="nt"><i aria-hidden="true">✨</i>Almizcle</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="10" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="10" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="10" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="10" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="10" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/french-avenue/black-friday" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-11">
+  <div class="well"><img src="img/11.jpg" alt="Club de Nuit Précieux" loading="lazy"></div>
+  <div>
+   <div class="brand">Armaf</div>
+   <div class="name">Club de Nuit Précieux</div>
+   <div class="tags"><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Summer"></i>Verano</span><span><i class="dot Both"></i>Día y noche</span></div>
+   <p class="v">Piña y cítricos con ambroxan y maderas. Fresco, pulido y versátil.</p>
+   <p class="cmp"><span>Dupe de</span> Creed Absolu Aventus</p>
+   <div class="acc"><span>Cítrico</span><span>Frutal</span><span>Fresco</span><span>Especiado</span><span>Dulce</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span><span class="nt"><i aria-hidden="true">🍋</i>Limón</span><span class="nt"><i aria-hidden="true">🍍</i>Piña</span><span class="nt"><i aria-hidden="true">🍐</i>Pera</span><span class="nt"><i aria-hidden="true">🌶️</i>Pimienta rosa</span><span class="nt"><i aria-hidden="true">🌶️</i>Pimienta negra</span><span class="nt"><i aria-hidden="true">🍮</i>Caramelo</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🌰</i>Anís</span><span class="nt"><i aria-hidden="true">🌼</i>Lirio de los valles</span><span class="nt"><i aria-hidden="true">🍃</i>Musgo de roble</span><span class="nt"><i aria-hidden="true">🪵</i>Maderas blancas</span><span class="nt"><i aria-hidden="true">🌼</i>Jazmín</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🔶</i>Ambroxan</span><span class="nt"><i aria-hidden="true">🪵</i>Pachulí</span><span class="nt"><i aria-hidden="true">🪵</i>Cedro</span><span class="nt"><i aria-hidden="true">🍦</i>Vainilla</span><span class="nt"><i aria-hidden="true">✨</i>Almizcle blanco</span><span class="nt"><i aria-hidden="true">🔶</i>Ámbar</span><span class="nt"><i aria-hidden="true">🧥</i>Cuero</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="11" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="11" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="11" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="11" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="11" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/Armaf/club-de-nuit-precieux-i" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-12">
+  <div class="well"><img src="img/12.jpg" alt="Liquid Brun Limited Edition" loading="lazy"></div>
+  <div>
+   <div class="brand">French Avenue</div>
+   <div class="name">Liquid Brun Limited Edition</div>
+   <div class="tags"><span><i class="dot Fall"></i>Otoño</span><span><i class="dot Winter"></i>Invierno</span><span><i class="dot Both"></i>Día y noche</span></div>
+   <p class="v">Cardamomo, azahar y vainilla-tonka. Cálido, suave y dulce.</p>
+   <p class="cmp"><span>Dupe de</span> PDM Althaïr</p>
+   <div class="acc"><span>Dulce</span><span>Especiado</span><span>Gourmand</span><span>Cremoso</span><span>Amaderado</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🌰</i>Cardamomo</span><span class="nt"><i aria-hidden="true">🍋</i>Notas cítricas</span><span class="nt"><i aria-hidden="true">🪻</i>Lavanda</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🍊</i>Azahar</span><span class="nt"><i aria-hidden="true">🪵</i>Guayaco</span><span class="nt"><i aria-hidden="true">🌹</i>Rosa</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🫘</i>Haba tonka</span><span class="nt"><i aria-hidden="true">🍦</i>Vainilla</span><span class="nt"><i aria-hidden="true">🔶</i>Ámbar</span><span class="nt"><i aria-hidden="true">🍃</i>Musgo de roble</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="12" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="12" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="12" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="12" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="12" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/french-avenue/liquid-brun-limited-edition" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-13">
+  <div class="well"><img src="img/13.jpg" alt="Turathi Blue" loading="lazy"></div>
+  <div>
+   <div class="brand">Afnan</div>
+   <div class="name">Turathi Blue</div>
+   <div class="tags"><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Summer"></i>Verano</span><span><i class="dot Day"></i>Día</span></div>
+   <p class="v">Mandarina y bergamota sobre maderas ambaradas. Cítrico fresco para el día a día.</p>
+   <p class="cmp"><span>Dupe de</span> Bvlgari Tygar</p>
+   <div class="acc"><span>Cítrico</span><span>Fresco</span><span>Frutal</span><span>Amaderado</span><span>Acuático</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🍊</i>Mandarina</span><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🔶</i>Ámbar</span><span class="nt"><i aria-hidden="true">🪵</i>Notas amaderadas</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">✨</i>Almizcle</span><span class="nt"><i aria-hidden="true">🧊</i>Especias</span><span class="nt"><i aria-hidden="true">🪵</i>Pachulí</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="13" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="13" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="13" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="13" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="13" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/Afnan_Perfumes/turathi-blue" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-14">
+  <div class="well"><img src="img/14.jpg" alt="Hawas Black" loading="lazy"></div>
+  <div>
+   <div class="brand">Rasasi</div>
+   <div class="name">Hawas Black</div>
+   <div class="tags"><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Summer"></i>Verano</span><span><i class="dot Day"></i>Día</span></div>
+   <p class="v">Piña y pomelo con pachulí terroso y musgo. Fresco, con un toque oscuro.</p>
+   <p class="cmp"><span>Dupe de</span> Nishane Hacivat</p>
+   <div class="acc"><span>Cítrico</span><span>Fresco</span><span>Terroso</span><span>Amaderado</span><span>Verde</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span><span class="nt"><i aria-hidden="true">🍊</i>Pomelo</span><span class="nt"><i aria-hidden="true">🍍</i>Piña</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🪵</i>Cedro</span><span class="nt"><i aria-hidden="true">🪵</i>Pachulí</span><span class="nt"><i aria-hidden="true">🌼</i>Jazmín</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🍃</i>Musgo de roble</span><span class="nt"><i aria-hidden="true">🔶</i>Ámbar</span><span class="nt"><i aria-hidden="true">🪵</i>Notas amaderadas</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="14" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="14" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="14" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="14" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="14" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/Rasasi/hawas-black-black" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-15">
+  <div class="well"><img src="img/15.jpg" alt="Hawas Ice" loading="lazy"></div>
+  <div>
+   <div class="brand">Rasasi</div>
+   <div class="name">Hawas Ice</div>
+   <div class="tags"><span><i class="dot Summer"></i>Verano</span><span><i class="dot Day"></i>Día</span></div>
+   <p class="v">Manzana helada, notas marinas y ciruela. Helado, dulce y acuático, para el calor.</p>
+   <p class="cmp"><span>Huele parecido a</span> Rabanne Invictus Aqua</p>
+   <div class="acc"><span>Fresco</span><span>Dulce</span><span>Frutal</span><span>Acuático</span><span>Sintético</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🧊</i>Manzana helada</span><span class="nt"><i aria-hidden="true">🍋</i>Bergamota italiana</span><span class="nt"><i aria-hidden="true">🍋</i>Limón italiano</span><span class="nt"><i aria-hidden="true">🌰</i>Anís estrellado</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🌊</i>Notas marinas</span><span class="nt"><i aria-hidden="true">🧊</i>Acorde helado</span><span class="nt"><i aria-hidden="true">🍑</i>Ciruela</span><span class="nt"><i aria-hidden="true">🍊</i>Azahar</span><span class="nt"><i aria-hidden="true">🌰</i>Cardamomo de Ceilán</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">✨</i>Almizcle</span><span class="nt"><i aria-hidden="true">🔶</i>Ámbar</span><span class="nt"><i aria-hidden="true">🧊</i>Musgo cristalizado</span><span class="nt"><i aria-hidden="true">🪵</i>Madera flotante</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="15" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="15" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="15" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="15" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="15" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/Rasasi/hawas-ice-ice" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-16">
+  <div class="well"><img src="img/16.jpg" alt="Crimson" loading="lazy"></div>
+  <div>
+   <div class="brand">Rayhaan</div>
+   <div class="name">Crimson</div>
+   <div class="tags"><span><i class="dot Fall"></i>Otoño</span><span><i class="dot Winter"></i>Invierno</span><span><i class="dot Night"></i>Noche</span></div>
+   <p class="v">Canela, cardamomo y vainilla-benjuí. Especiado, dulce y cálido.</p>
+   <p class="cmp"><span>Dupe de</span> Creed Centaurus</p>
+   <div class="acc"><span>Especiado</span><span>Dulce</span><span>Oriental</span><span>Amaderado</span><span>Cremoso</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🌰</i>Canela</span><span class="nt"><i aria-hidden="true">🌰</i>Cardamomo</span><span class="nt"><i aria-hidden="true">🌶️</i>Pimienta rosa</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🌼</i>Heliotropina</span><span class="nt"><i aria-hidden="true">🪵</i>Pachulí</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🍦</i>Vainilla</span><span class="nt"><i aria-hidden="true">🕯️</i>Benjuí</span><span class="nt"><i aria-hidden="true">🫘</i>Haba tonka</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="16" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="16" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="16" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="16" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="16" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/rayhaan/crimson" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-17">
+  <div class="well"><img src="img/17.jpg" alt="Aquatica" loading="lazy"></div>
+  <div>
+   <div class="brand">Rayhaan</div>
+   <div class="name">Aquatica</div>
+   <div class="tags"><span><i class="dot Summer"></i>Verano</span><span><i class="dot Day"></i>Día</span></div>
+   <p class="v">Lima, coco, ron blanco y caña de azúcar. Un cóctel tropical de playa.</p>
+   <p class="cmp"><span>Dupe de</span> Creed Virgin Island Water</p>
+   <div class="acc"><span>Cítrico</span><span>Fresco</span><span>Dulce</span><span>Cremoso</span><span>Frutal</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🍋</i>Lima</span><span class="nt"><i aria-hidden="true">🥥</i>Coco</span><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span><span class="nt"><i aria-hidden="true">🍊</i>Mandarina</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🫚</i>Jengibre</span><span class="nt"><i aria-hidden="true">🌺</i>Hibisco</span><span class="nt"><i aria-hidden="true">🌼</i>Jazmín</span><span class="nt"><i aria-hidden="true">🌼</i>Ylang-ylang</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">✨</i>Almizcle</span><span class="nt"><i aria-hidden="true">🍮</i>Caña de azúcar</span><span class="nt"><i aria-hidden="true">🥃</i>Ron blanco</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="17" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="17" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="17" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="17" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="17" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/rayhaan/aquatica" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-18">
+  <div class="well"><img src="img/18.jpg" alt="Obsidian" loading="lazy"></div>
+  <div>
+   <div class="brand">Rayhaan</div>
+   <div class="name">Obsidian</div>
+   <div class="tags"><span><i class="dot Fall"></i>Otoño</span><span><i class="dot Winter"></i>Invierno</span><span><i class="dot Night"></i>Noche</span></div>
+   <p class="v">Iris, cuero, rosa y oud. Atalcado, oscuro y elegante.</p>
+   <p class="cmp"><span>Dupe de</span> Dior Homme Parfum</p>
+   <div class="acc"><span>Atalcado</span><span>Cuero</span><span>Dulce</span><span>Amaderado</span><span>Floral</span></div>
+   <div class="ng"><b>Notas</b><div><span class="nt"><i aria-hidden="true">🪻</i>Iris</span><span class="nt"><i aria-hidden="true">🧥</i>Cuero</span><span class="nt"><i aria-hidden="true">🌹</i>Rosa</span><span class="nt"><i aria-hidden="true">🪵</i>Oud</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="18" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="18" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="18" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="18" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="18" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/rayhaan/obsidian" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-19">
+  <div class="well"><img src="img/19.jpg" alt="Amber Empire" loading="lazy"></div>
+  <div>
+   <div class="brand">French Avenue</div>
+   <div class="name">Amber Empire</div>
+   <div class="tags"><span><i class="dot Fall"></i>Otoño</span><span><i class="dot Winter"></i>Invierno</span><span><i class="dot Night"></i>Noche</span></div>
+   <p class="v">Licor, vainilla y maderas ambaradas. Rico, licoroso y oriental.</p>
+   <p class="cmp"><span>Original. Parecido a perfumes nicho de ámbar y tabaco</span></p>
+   <div class="acc"><span>Dulce</span><span>Especiado</span><span>Oriental</span><span>Cremoso</span><span>Amaderado</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🪵</i>Madera de cachemira</span><span class="nt"><i aria-hidden="true">🥃</i>Licor</span><span class="nt"><i aria-hidden="true">✨</i>Notas orientales</span><span class="nt"><i aria-hidden="true">🍦</i>Vainilla</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🔶</i>Ámbar</span><span class="nt"><i aria-hidden="true">🪵</i>Cedro</span><span class="nt"><i aria-hidden="true">🍮</i>Caña de azúcar</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">✨</i>Almizcle</span><span class="nt"><i aria-hidden="true">🫘</i>Haba tonka</span><span class="nt"><i aria-hidden="true">🪵</i>Sándalo</span><span class="nt"><i aria-hidden="true">🕯️</i>Ládano</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="19" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="19" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="19" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="19" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="19" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/french-avenue/amber-empire" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-20">
+  <div class="well"><img src="img/20.jpg" alt="Momento" loading="lazy"></div>
+  <div>
+   <div class="brand">Riiffs</div>
+   <div class="name">Momento</div>
+   <div class="tags"><span><i class="dot Fall"></i>Otoño</span><span><i class="dot Winter"></i>Invierno</span><span><i class="dot Night"></i>Noche</span></div>
+   <p class="v">Azafrán, rosa, oud y caramelo. Oriental dulce, muy de Oriente Medio.</p>
+   <p class="cmp"><span>Huele parecido a</span> Montale Arabians Tonka</p>
+   <div class="acc"><span>Dulce</span><span>Oriental</span><span>Especiado</span><span>Gourmand</span><span>Amaderado</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🏵️</i>Azafrán</span><span class="nt"><i aria-hidden="true">🍮</i>Azúcar</span><span class="nt"><i aria-hidden="true">🍊</i>Mandarina</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🌹</i>Rosa de Damasco</span><span class="nt"><i aria-hidden="true">🫘</i>Haba tonka</span><span class="nt"><i aria-hidden="true">🪵</i>Oud</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🔶</i>Madera ambarada</span><span class="nt"><i aria-hidden="true">🍮</i>Caramelo</span><span class="nt"><i aria-hidden="true">🪵</i>Cedro</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="20" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="20" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="20" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="20" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="20" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/riiffs/momento" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-21">
+  <div class="well"><img src="img/21.jpg" alt="Supremacy Silver" loading="lazy"></div>
+  <div>
+   <div class="brand">Afnan</div>
+   <div class="name">Supremacy Silver</div>
+   <div class="tags"><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Summer"></i>Verano</span><span><i class="dot Both"></i>Día y noche</span></div>
+   <p class="v">Piña, manzana, abedul ahumado y almizcle. Un clásico fresco, frutal y ahumado.</p>
+   <p class="cmp"><span>Dupe de</span> Creed Aventus</p>
+   <div class="acc"><span>Frutal</span><span>Fresco</span><span>Ahumado</span><span>Cítrico</span><span>Amaderado</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span><span class="nt"><i aria-hidden="true">🍃</i>Musgo de roble</span><span class="nt"><i aria-hidden="true">🍏</i>Manzana</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🍍</i>Piña</span><span class="nt"><i aria-hidden="true">🌼</i>Jazmín</span><span class="nt"><i aria-hidden="true">🪵</i>Pachulí</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🪵</i>Abedul</span><span class="nt"><i aria-hidden="true">✨</i>Almizcle</span><span class="nt"><i aria-hidden="true">🔶</i>Ámbar gris</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="21" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="21" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="21" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="21" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="21" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/Afnan_Perfumes/Supremacy_Silver" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-22">
+  <div class="well"><img src="img/22.jpg" alt="Ripple" loading="lazy"></div>
+  <div>
+   <div class="brand">French Avenue</div>
+   <div class="name">Ripple</div>
+   <div class="tags"><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Summer"></i>Verano</span><span><i class="dot Day"></i>Día</span></div>
+   <p class="v">Lavanda y salvia sobre maderas marinas e incienso. Acuático limpio.</p>
+   <p class="cmp"><span>Dupe de</span> YSL Y L’Elixir</p>
+   <div class="acc"><span>Fresco</span><span>Sintético</span><span>Acuático</span><span>Amaderado</span><span>Cítrico</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span><span class="nt"><i aria-hidden="true">🪻</i>Lavanda</span><span class="nt"><i aria-hidden="true">🌿</i>Salvia</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🌊</i>Notas acuáticas</span><span class="nt"><i aria-hidden="true">🪵</i>Cedro</span><span class="nt"><i aria-hidden="true">🌊</i>Notas marinas</span><span class="nt"><i aria-hidden="true">🪵</i>Sándalo</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🔶</i>Ámbar</span><span class="nt"><i aria-hidden="true">🕯️</i>Incienso</span><span class="nt"><i aria-hidden="true">✨</i>Almizcle</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="22" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="22" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="22" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="22" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="22" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/french-avenue/ripple" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-23">
+  <div class="well"><img src="img/23.jpg" alt="Bharara King" loading="lazy"></div>
+  <div>
+   <div class="brand">Bharara</div>
+   <div class="name">Bharara King</div>
+   <div class="tags"><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Summer"></i>Verano</span><span><i class="dot Both"></i>Día y noche</span></div>
+   <p class="v">Cítricos y fruta sobre vainilla y ámbar. Dulce y fresco, gusta a todos.</p>
+   <p class="cmp"><span>Dupe de</span> Xerjoff Erba Pura</p>
+   <div class="acc"><span>Dulce</span><span>Frutal</span><span>Fresco</span><span>Sintético</span><span>Cítrico</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span><span class="nt"><i aria-hidden="true">🍋</i>Limón</span><span class="nt"><i aria-hidden="true">🍊</i>Naranja</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🍇</i>Notas frutales</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🔶</i>Ámbar</span><span class="nt"><i aria-hidden="true">✨</i>Almizcle</span><span class="nt"><i aria-hidden="true">🍦</i>Vainilla</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="23" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="23" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="23" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="23" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="23" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/bharara/king-eau-de-parfum" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-24">
+  <div class="well"><img src="img/24.jpg" alt="Hawas Elixir" loading="lazy"></div>
+  <div>
+   <div class="brand">Rasasi</div>
+   <div class="name">Hawas Elixir</div>
+   <div class="tags"><span><i class="dot Fall"></i>Otoño</span><span><i class="dot Winter"></i>Invierno</span><span><i class="dot Night"></i>Noche</span></div>
+   <p class="v">Menta y artemisa que pasan a chocolate negro y vainilla. Gourmand fresco y dulce.</p>
+   <p class="cmp"><span>Dupe de</span> JPG Le Male Elixir</p>
+   <div class="acc"><span>Dulce</span><span>Especiado</span><span>Gourmand</span><span>Oriental</span><span>Cremoso</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🌿</i>Artemisa</span><span class="nt"><i aria-hidden="true">🌿</i>Menta</span><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🍫</i>Chocolate negro</span><span class="nt"><i aria-hidden="true">🕯️</i>Benjuí</span><span class="nt"><i aria-hidden="true">🪻</i>Lavanda</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🫘</i>Haba tonka</span><span class="nt"><i aria-hidden="true">🍦</i>Vainilla</span><span class="nt"><i aria-hidden="true">✨</i>Almizcle blanco</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="24" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="24" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="24" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="24" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="24" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/Rasasi/hawas-elixir-elixir" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-25">
+  <div class="well"><img src="img/25.jpg" alt="Atlantis Extrait" loading="lazy"></div>
+  <div>
+   <div class="brand">French Avenue</div>
+   <div class="name">Atlantis Extrait</div>
+   <div class="tags"><span><i class="dot Summer"></i>Verano</span><span><i class="dot Day"></i>Día</span></div>
+   <p class="v">Sandía y coco que pasan a cacao y vainilla. Frutal y dulce, de verano.</p>
+   <p class="cmp"><span>Original: no encontré ningún perfume de diseñador equivalente</span></p>
+   <div class="acc"><span>Frutal</span><span>Dulce</span><span>Fresco</span><span>Acuático</span><span>Sintético</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🍉</i>Sandía</span><span class="nt"><i aria-hidden="true">🍊</i>Naranja</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🥥</i>Coco</span><span class="nt"><i aria-hidden="true">🌼</i>Flores blancas</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🍫</i>Cacao</span><span class="nt"><i aria-hidden="true">🍦</i>Vainilla</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="25" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="25" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="25" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="25" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="25" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/french-avenue/atlantis" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-26">
+  <div class="well"><img src="img/26.jpg" alt="Club de Nuit Urban Man Elixir" loading="lazy"></div>
+  <div>
+   <div class="brand">Armaf</div>
+   <div class="name">Club de Nuit Urban Man Elixir</div>
+   <div class="tags"><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Summer"></i>Verano</span><span><i class="dot Fall"></i>Otoño</span><span><i class="dot Both"></i>Día y noche</span></div>
+   <p class="v">Bergamota con pimienta, ambroxan y maderas. Fresco y especiado, estilo Sauvage.</p>
+   <p class="cmp"><span>Dupe de</span> Dior Sauvage</p>
+   <div class="acc"><span>Fresco</span><span>Cítrico</span><span>Sintético</span><span>Especiado</span><span>Frutal</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span><span class="nt"><i aria-hidden="true">🌶️</i>Pimienta rosa</span><span class="nt"><i aria-hidden="true">🌼</i>Jazmín</span><span class="nt"><i aria-hidden="true">🍊</i>Azahar</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🌿</i>Resina de elemí</span><span class="nt"><i aria-hidden="true">🪻</i>Lavanda</span><span class="nt"><i aria-hidden="true">🏵️</i>Azafrán</span><span class="nt"><i aria-hidden="true">🌺</i>Tagetes</span><span class="nt"><i aria-hidden="true">🌺</i>Geranio</span><span class="nt"><i aria-hidden="true">🪵</i>Vetiver</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🔶</i>Ambroxan</span><span class="nt"><i aria-hidden="true">🔶</i>Ámbar</span><span class="nt"><i aria-hidden="true">🪵</i>Pachulí</span><span class="nt"><i aria-hidden="true">🪵</i>Cedro</span><span class="nt"><i aria-hidden="true">🕯️</i>Ládano</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="26" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="26" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="26" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="26" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="26" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/Armaf/club-de-nuit-urban-man-elixir" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-27">
+  <div class="well"><img src="img/27.jpg" alt="Salvo" loading="lazy"></div>
+  <div>
+   <div class="brand">Maison Alhambra</div>
+   <div class="name">Salvo</div>
+   <div class="tags"><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Summer"></i>Verano</span><span><i class="dot Fall"></i>Otoño</span><span><i class="dot Both"></i>Día y noche</span></div>
+   <p class="v">Bergamota, lavanda, pimienta de Sichuan y ambroxan. Fresco, especiado y azul.</p>
+   <p class="cmp"><span>Dupe de</span> Dior Sauvage EDP</p>
+   <div class="acc"><span>Verde</span><span>Cítrico</span><span>Especiado</span><span>Amaderado</span><span>Fougère</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🪻</i>Lavanda</span><span class="nt"><i aria-hidden="true">🌰</i>Nuez moscada</span><span class="nt"><i aria-hidden="true">🌶️</i>Pimienta de Sichuan</span><span class="nt"><i aria-hidden="true">🌰</i>Anís estrellado</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🔶</i>Ambroxan</span><span class="nt"><i aria-hidden="true">🍦</i>Vainilla</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="27" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="27" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="27" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="27" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="27" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/maison-alhambra/salvo" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-28">
+  <div class="well"><img src="img/28.jpg" alt="Summit Elixir" loading="lazy"></div>
+  <div>
+   <div class="brand">Maison Alhambra</div>
+   <div class="name">Summit Elixir</div>
+   <div class="tags"><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Fall"></i>Otoño</span><span><i class="dot Both"></i>Día y noche</span></div>
+   <p class="v">Pomelo y especias sobre vetiver, cedro y ámbar. Amaderado aromático.</p>
+   <p class="cmp"><span>Dupe de</span> Rabanne Invictus Victory Elixir</p>
+   <div class="acc"><span>Dulce</span><span>Sintético</span><span>Amaderado</span><span>Especiado</span><span>Cítrico</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span><span class="nt"><i aria-hidden="true">🍊</i>Pomelo</span><span class="nt"><i aria-hidden="true">🌰</i>Notas especiadas</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🪻</i>Lavanda</span><span class="nt"><i aria-hidden="true">🌿</i>Notas aromáticas</span><span class="nt"><i aria-hidden="true">🧊</i>Especias</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🔶</i>Ámbar</span><span class="nt"><i aria-hidden="true">🪵</i>Cedro</span><span class="nt"><i aria-hidden="true">✨</i>Almizcle</span><span class="nt"><i aria-hidden="true">🪵</i>Vetiver</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="28" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="28" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="28" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="28" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="28" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/maison-alhambra/summit-elixir" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-29">
+  <div class="well"><img src="img/29.jpg" alt="Jean Lowe Immortel" loading="lazy"></div>
+  <div>
+   <div class="brand">Maison Alhambra</div>
+   <div class="name">Jean Lowe Immortel</div>
+   <div class="tags"><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Summer"></i>Verano</span><span><i class="dot Day"></i>Día</span></div>
+   <p class="v">Jengibre y pomelo con salvia acuática y ambroxan. Limpio, ideal para la oficina.</p>
+   <p class="cmp"><span>Dupe de</span> LV L’Immensité</p>
+   <div class="acc"><span>Cítrico</span><span>Fresco</span><span>Especiado</span><span>Verde</span><span>Acuático</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🫚</i>Jengibre</span><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span><span class="nt"><i aria-hidden="true">🍊</i>Pomelo</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🌿</i>Salvia</span><span class="nt"><i aria-hidden="true">🌊</i>Notas acuáticas</span><span class="nt"><i aria-hidden="true">🌿</i>Romero</span><span class="nt"><i aria-hidden="true">🌺</i>Geranio</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🔶</i>Ámbar</span><span class="nt"><i aria-hidden="true">🔶</i>Ambroxan</span><span class="nt"><i aria-hidden="true">🕯️</i>Ládano</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="29" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="29" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="29" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="29" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="29" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/maison-alhambra/immortel-immortal" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-30">
+  <div class="well"><img src="img/30.jpg" alt="Atlas Canyon" loading="lazy"></div>
+  <div>
+   <div class="brand">Lattafa</div>
+   <div class="name">Atlas Canyon</div>
+   <div class="tags"><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Summer"></i>Verano</span><span><i class="dot Day"></i>Día</span></div>
+   <p class="v">Limón y jengibre sobre notas marinas, musgo de roble y ambroxan. Fresco y moderno.</p>
+   <p class="cmp"><span>Dupe de</span> LV Symphony</p>
+   <div class="acc"><span>Cítrico</span><span>Dulce</span><span>Chipre</span><span>Fresco</span><span>Especiado</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span><span class="nt"><i aria-hidden="true">🫚</i>Jengibre</span><span class="nt"><i aria-hidden="true">🍋</i>Limón</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🌼</i>Lirio de los valles</span><span class="nt"><i aria-hidden="true">🌊</i>Notas marinas</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🔶</i>Ambroxan</span><span class="nt"><i aria-hidden="true">✨</i>Almizcle</span><span class="nt"><i aria-hidden="true">🍃</i>Musgo de roble</span><span class="nt"><i aria-hidden="true">🪵</i>Pachulí</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="30" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="30" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="30" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="30" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="30" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/Lattafa/atlas-canyon" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-31">
+  <div class="well"><img src="img/31.jpg" alt="Mawj Appletini" loading="lazy"></div>
+  <div>
+   <div class="brand">Paris Corner</div>
+   <div class="name">Mawj Appletini</div>
+   <div class="tags"><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Fall"></i>Otoño</span><span><i class="dot Night"></i>Noche</span></div>
+   <p class="v">Manzana, ron y brandy con vainilla. Un cóctel dulce y fresco.</p>
+   <p class="cmp"><span>Huele parecido a</span> Kilian Apple Brandy on the Rocks</p>
+   <div class="acc"><span>Frutal</span><span>Especiado</span><span>Fresco</span><span>Sintético</span><span>Dulce</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span><span class="nt"><i aria-hidden="true">🌰</i>Cardamomo</span><span class="nt"><i aria-hidden="true">🍊</i>Mandarina</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🍏</i>Manzana</span><span class="nt"><i aria-hidden="true">🥃</i>Brandy</span><span class="nt"><i aria-hidden="true">🍃</i>Musgo</span><span class="nt"><i aria-hidden="true">🍍</i>Piña</span><span class="nt"><i aria-hidden="true">🥃</i>Ron</span><span class="nt"><i aria-hidden="true">🍦</i>Vainilla</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🔶</i>Ambroxan</span><span class="nt"><i aria-hidden="true">🪵</i>Cedro</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="31" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="31" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="31" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="31" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="31" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/paris-corner/appletini" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-32">
+  <div class="well"><img src="img/32.jpg" alt="Tea in the Rain" loading="lazy"></div>
+  <div>
+   <div class="brand">The Dua Brand</div>
+   <div class="name">Tea in the Rain</div>
+   <div class="tags"><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Summer"></i>Verano</span><span><i class="dot Day"></i>Día</span></div>
+   <p class="v">Té, miel, magnolia y hierba limón. Ligero y suave, como un jardín tras la lluvia.</p>
+   <p class="cmp"><span>Dupe de</span> LV Rain Tea</p>
+   
+   <div class="ng"><b>Notas</b><div><span class="nt"><i aria-hidden="true">🌿</i>Heno</span><span class="nt"><i aria-hidden="true">🍯</i>Miel</span><span class="nt"><i aria-hidden="true">🍋</i>Hierba limón</span><span class="nt"><i aria-hidden="true">🌼</i>Magnolia</span><span class="nt"><i aria-hidden="true">🌹</i>Rosa</span><span class="nt"><i aria-hidden="true">🍵</i>Té</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="32" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="32" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="32" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="32" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="32" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/the-dua-brand/tea-in-the-rain" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-33">
+  <div class="well"><img src="img/33.jpg" alt="Inception (+ Reimagined)" loading="lazy"></div>
+  <div>
+   <div class="brand">Mykonos</div>
+   <div class="name">Inception (+ Reimagined)</div>
+   <div class="tags"><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Summer"></i>Verano</span><span><i class="dot Day"></i>Día</span></div>
+   <p class="v">Cítricos y jengibre con té negro y neroli. Luminoso, elegante y fresco. Tu lista también tiene la versión nueva “Reimagined”: misma familia, las notas pueden variar.</p>
+   <p class="cmp"><span>Dupe de</span> LV Imagination</p>
+   <div class="acc"><span>Cítrico</span><span>Especiado</span><span>Fresco</span><span>Acuático</span><span>Sintético</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🍊</i>Naranja</span><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span><span class="nt"><i aria-hidden="true">🫚</i>Jengibre</span><span class="nt"><i aria-hidden="true">🍋</i>Limón</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">✨</i>Bigaflower</span><span class="nt"><i aria-hidden="true">🍵</i>Té negro</span><span class="nt"><i aria-hidden="true">🌰</i>Canela</span><span class="nt"><i aria-hidden="true">🌼</i>Neroli</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">✨</i>Lorenox</span><span class="nt"><i aria-hidden="true">✨</i>Almizcle</span><span class="nt"><i aria-hidden="true">🪵</i>Cedro</span><span class="nt"><i aria-hidden="true">🪵</i>Guayaco</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="33" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="33" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="33" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="33" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="33" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/mykonos/inception" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-34">
+  <div class="well"><img src="img/34.jpg" alt="Fawah Midnight" loading="lazy"></div>
+  <div>
+   <div class="brand">Nusuk</div>
+   <div class="name">Fawah Midnight</div>
+   <div class="tags"><span><i class="dot Fall"></i>Otoño</span><span><i class="dot Winter"></i>Invierno</span><span><i class="dot Night"></i>Noche</span></div>
+   <p class="v">Miel, canela y osmanto que pasan a ámbar y vainilla. Rico, resinoso y dulce.</p>
+   <p class="cmp"><span>Huele parecido a</span> PDM Oajan, Kilian Angels’ Share</p>
+   <div class="acc"><span>Dulce</span><span>Especiado</span><span>Oriental</span><span>Gourmand</span><span>Resinoso</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🌰</i>Canela</span><span class="nt"><i aria-hidden="true">🍯</i>Miel</span><span class="nt"><i aria-hidden="true">🌼</i>Osmanto</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🔶</i>Ámbar</span><span class="nt"><i aria-hidden="true">🌰</i>Davana</span><span class="nt"><i aria-hidden="true">🕯️</i>Ládano</span><span class="nt"><i aria-hidden="true">🕯️</i>Benjuí</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🪵</i>Pachulí</span><span class="nt"><i aria-hidden="true">🫘</i>Haba tonka</span><span class="nt"><i aria-hidden="true">🍦</i>Vainilla</span><span class="nt"><i aria-hidden="true">✨</i>Almizcle</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="34" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="34" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="34" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="34" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="34" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/nusuk/fawah-midnight" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-35">
+  <div class="well"><img src="img/35.jpg" alt="Regent" loading="lazy"></div>
+  <div>
+   <div class="brand">Maison Asrar</div>
+   <div class="name">Regent</div>
+   <div class="tags"><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Summer"></i>Verano</span><span><i class="dot Both"></i>Día y noche</span></div>
+   <p class="v">Pomelo, jengibre e iris sobre ámbar gris y maderas. Fresco, limpio y refinado.</p>
+   <p class="cmp"><span>Huele parecido a</span> Bvlgari Tygar</p>
+   <div class="acc"><span>Cítrico</span><span>Fresco</span><span>Floral</span><span>Amaderado</span><span>Frutal</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🍊</i>Pomelo</span><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span><span class="nt"><i aria-hidden="true">🫚</i>Jengibre</span><span class="nt"><i aria-hidden="true">🍊</i>Mandarina</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🌼</i>Jazmín</span><span class="nt"><i aria-hidden="true">🍊</i>Azahar</span><span class="nt"><i aria-hidden="true">🪻</i>Raíz de iris</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🔶</i>Ámbar gris</span><span class="nt"><i aria-hidden="true">🪵</i>Cedro</span><span class="nt"><i aria-hidden="true">✨</i>Almizcle</span><span class="nt"><i aria-hidden="true">🪵</i>Pachulí</span><span class="nt"><i aria-hidden="true">🪵</i>Sándalo</span><span class="nt"><i aria-hidden="true">🫘</i>Haba tonka</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="35" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="35" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="35" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="35" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="35" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/maison-asrar/regent" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-36">
+  <div class="well none">?</div>
+  <div>
+   <div class="brand">Marca desconocida</div>
+   <div class="name">Moon Whisper</div>
+   
+   <p class="v">No lo encontré en ninguna base de datos de perfumes. Pregunta en la tienda la marca y huélelo directamente.</p>
+   
+   
+   
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="36" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="36" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="36" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="36" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="36" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div></div>
+  </article></div></section><section id="alejo"><h2 class="stitle">Elecciones de Alejo</h2><h2>Diseñador<span>9</span></h2><div class="grid"><article class="card" id="p-a1">
+  <div class="well"><img src="img/a1.jpg" alt="Only the Brave" loading="lazy"></div>
+  <div>
+   <div class="brand">Diesel</div>
+   <div class="name">Only the Brave</div>
+   <div class="tags"><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Fall"></i>Otoño</span><span><i class="dot Winter"></i>Invierno</span><span><i class="dot Both"></i>Día y noche</span></div>
+   <p class="v">Limón y mandarina que abren paso a violeta, cuero y ámbar. Dulce, fresco y fácil de llevar.</p>
+   
+   <div class="acc"><span>Cítrico</span><span>Cuero</span><span>Atalcado</span><span>Dulce</span><span>Amaderado</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🍋</i>Limón</span><span class="nt"><i aria-hidden="true">🍊</i>Mandarina</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🪻</i>Violeta</span><span class="nt"><i aria-hidden="true">🪵</i>Cedro</span><span class="nt"><i aria-hidden="true">🌰</i>Cilantro</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🔶</i>Ámbar</span><span class="nt"><i aria-hidden="true">🧥</i>Cuero</span><span class="nt"><i aria-hidden="true">🕯️</i>Benjuí</span></div></div>
+   <div class="dupes"><b>Dupes árabes (toca para verlo)</b><ul><li>Sin dupe árabe<small>No encontré ninguno reconocido.</small></li></ul></div>
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="a1" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="a1" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="a1" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="a1" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="a1" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.fragrantica.com/perfume/Diesel/Only-The-Brave-5532.html" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-a2">
+  <div class="well"><img src="img/a2.jpg" alt="Eros Flame (EDP)" loading="lazy"></div>
+  <div>
+   <div class="brand">Versace</div>
+   <div class="name">Eros Flame (EDP)</div>
+   <div class="tags"><span><i class="dot Fall"></i>Otoño</span><span><i class="dot Winter"></i>Invierno</span><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Night"></i>Noche</span></div>
+   <p class="v">Cítricos y pimienta negra sobre rosa, vainilla y tonka. Especiado, dulce y cálido, ideal para salir de noche.</p>
+   
+   <div class="acc"><span>Cítrico</span><span>Especiado</span><span>Dulce</span><span>Amaderado</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🍊</i>Mandarina</span><span class="nt"><i aria-hidden="true">🌶️</i>Pimienta negra</span><span class="nt"><i aria-hidden="true">🍋</i>Limón</span><span class="nt"><i aria-hidden="true">🍊</i>Chinotto</span><span class="nt"><i aria-hidden="true">🌿</i>Romero</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🌶️</i>Pimienta</span><span class="nt"><i aria-hidden="true">🌹</i>Rosa</span><span class="nt"><i aria-hidden="true">🌺</i>Geranio</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🪵</i>Cedro</span><span class="nt"><i aria-hidden="true">🍦</i>Vainilla</span><span class="nt"><i aria-hidden="true">🪵</i>Sándalo</span><span class="nt"><i aria-hidden="true">🫘</i>Haba tonka</span><span class="nt"><i aria-hidden="true">🪵</i>Pachulí</span><span class="nt"><i aria-hidden="true">🍃</i>Musgo de roble</span></div></div>
+   <div class="dupes"><b>Dupes árabes (toca para verlo)</b><ul><li><a class="go" href="#p-b1">Maison Alhambra Versencia Rouge</a><span class="Cercano">Cercano</span><small>La opción habitual para Flame: muy parecido, algo más suave.</small></li><li><a class="go" href="#p-b2">Armaf Fade Denim</a></li></ul></div>
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="a2" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="a2" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="a2" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="a2" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="a2" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.fragrantica.com/perfume/Versace/Eros-Flame-52180.html" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-a3">
+  <div class="well"><img src="img/a3.jpg" alt="Man Eau Fraîche (EDT)" loading="lazy"></div>
+  <div>
+   <div class="brand">Versace</div>
+   <div class="name">Man Eau Fraîche (EDT)</div>
+   <div class="tags"><span><i class="dot Summer"></i>Verano</span><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Day"></i>Día</span></div>
+   <p class="v">Limón y carambola sobre cedro, estragón y salvia. Cítrico amaderado, ligero y soleado para el verano.</p>
+   
+   <div class="acc"><span>Cítrico</span><span>Fresco</span><span>Acuático</span><span>Amaderado</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🍋</i>Limón</span><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span><span class="nt"><i aria-hidden="true">🍇</i>Carambola</span><span class="nt"><i aria-hidden="true">🌰</i>Cardamomo</span><span class="nt"><i aria-hidden="true">🪵</i>Palo de rosa</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🪵</i>Cedro</span><span class="nt"><i aria-hidden="true">🌿</i>Estragón</span><span class="nt"><i aria-hidden="true">🌿</i>Salvia</span><span class="nt"><i aria-hidden="true">🌶️</i>Pimienta</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">✨</i>Almizcle</span><span class="nt"><i aria-hidden="true">🪵</i>Notas amaderadas</span><span class="nt"><i aria-hidden="true">🏵️</i>Azafrán</span><span class="nt"><i aria-hidden="true">🔶</i>Ámbar</span><span class="nt"><i aria-hidden="true">🪵</i>Sicomoro</span></div></div>
+   <div class="dupes"><b>Dupes árabes (toca para verlo)</b><ul><li><a class="go" href="#p-b3">Armaf Aura Fresh</a><span class="Cercano">Cercano</span><small>El clon más citado. Misma idea, final algo distinto.</small></li></ul></div>
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="a3" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="a3" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="a3" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="a3" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="a3" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.fragrantica.com/perfume/Versace/Versace-Man-Eau-Fraiche-644.html" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-a4">
+  <div class="well"><img src="img/a4.jpg" alt="Pour Homme" loading="lazy"></div>
+  <div>
+   <div class="brand">Versace</div>
+   <div class="name">Pour Homme</div>
+   <div class="tags"><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Summer"></i>Verano</span><span><i class="dot Day"></i>Día</span></div>
+   <p class="v">Limón, neroli y bergamota sobre almizcle limpio y tonka. Limpio, cítrico y perfecto para la oficina.</p>
+   
+   <div class="acc"><span>Cítrico</span><span>Fresco</span><span>Aromático</span><span>Floral</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🍋</i>Limón</span><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span><span class="nt"><i aria-hidden="true">🌼</i>Neroli</span><span class="nt"><i aria-hidden="true">🌹</i>Rosa</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🌼</i>Jacinto</span><span class="nt"><i aria-hidden="true">🪵</i>Cedro</span><span class="nt"><i aria-hidden="true">🌿</i>Salvia esclarea</span><span class="nt"><i aria-hidden="true">🌺</i>Geranio</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">✨</i>Almizcle</span><span class="nt"><i aria-hidden="true">🫘</i>Haba tonka</span><span class="nt"><i aria-hidden="true">🔶</i>Ámbar</span></div></div>
+   <div class="dupes"><b>Dupes árabes (toca para verlo)</b><ul><li><a class="go" href="#p-b4">Maison Alhambra Alpine Homme Sport</a><span class="Parecido">Parecido</span><small>Mismo aire cítrico y limpio, sin ser copia exacta.</small></li></ul></div>
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="a4" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="a4" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="a4" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="a4" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="a4" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.fragrantica.com/perfume/Versace/Versace-Pour-Homme-2318.html" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-a5">
+  <div class="well"><img src="img/a5.jpg" alt="Homme (EDT)" loading="lazy"></div>
+  <div>
+   <div class="brand">Kenzo</div>
+   <div class="name">Homme (EDT)</div>
+   <div class="tags"><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Summer"></i>Verano</span><span><i class="dot Day"></i>Día</span></div>
+   <p class="v">Amaderado acuático: notas marinas y cítricos sobre vetiver y cedro. Un perfume azul moderno para el día a día.</p>
+   
+   <div class="acc"><span>Fresco</span><span>Acuático</span><span>Amaderado</span><span>Cítrico</span></div>
+   <div class="ng"><b>Notas</b><div><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span><span class="nt"><i aria-hidden="true">🌊</i>Notas marinas</span><span class="nt"><i aria-hidden="true">🪵</i>Cedro</span><span class="nt"><i aria-hidden="true">🪵</i>Vetiver</span></div></div>
+   <div class="dupes"><b>Dupes árabes (toca para verlo)</b><ul><li><a class="go" href="#p-b6">Lattafa Wajood</a></li></ul></div>
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="a5" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="a5" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="a5" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="a5" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="a5" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.fragrantica.com/perfume/Kenzo/Kenzo-Homme-Eau-de-Toilette-71687.html" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-a6">
+  <div class="well"><img src="img/a6.jpg" alt="Stronger With You" loading="lazy"></div>
+  <div>
+   <div class="brand">Emporio Armani</div>
+   <div class="name">Stronger With You</div>
+   <div class="tags"><span><i class="dot Fall"></i>Otoño</span><span><i class="dot Winter"></i>Invierno</span><span><i class="dot Both"></i>Día y noche</span></div>
+   <p class="v">Cardamomo, pimienta rosa y salvia sobre castaña confitada y vainilla. Dulce, cálido y acogedor.</p>
+   
+   <div class="acc"><span>Dulce</span><span>Especiado</span><span>Aromático</span><span>Gourmand</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🌰</i>Cardamomo</span><span class="nt"><i aria-hidden="true">🌶️</i>Pimienta rosa</span><span class="nt"><i aria-hidden="true">🪻</i>Hoja de violeta</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🌿</i>Salvia</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🌰</i>Castaña</span><span class="nt"><i aria-hidden="true">🍦</i>Vainilla</span><span class="nt"><i aria-hidden="true">🪵</i>Notas amaderadas</span></div></div>
+   <div class="dupes"><b>Dupes árabes (toca para verlo)</b><ul><li><a class="go" href="#p-b7">Armaf Odyssey Homme White Edition</a><span class="Cercano">Cercano</span><small>Muy parecido al EDT original.</small></li><li><a class="go" href="#p-b8">Maison Alhambra Your Touch Intense</a><span class="Cercano">Cercano</span><small>Más cercano a la versión Intensely, más intensa.</small></li><li><a class="go" href="#p-b9">Lattafa Khamrah</a><span class="Parecido">Parecido</span><small>Mismo rollo dulce, licoroso y con canela.</small></li></ul></div>
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="a6" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="a6" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="a6" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="a6" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="a6" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.fragrantica.com/perfume/Giorgio-Armani/Emporio-Armani-Stronger-With-You-45258.html" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-a7">
+  <div class="well"><img src="img/a7.jpg" alt="Le Male Le Parfum" loading="lazy"></div>
+  <div>
+   <div class="brand">Jean Paul Gaultier</div>
+   <div class="name">Le Male Le Parfum</div>
+   <div class="tags"><span><i class="dot Fall"></i>Otoño</span><span><i class="dot Winter"></i>Invierno</span><span><i class="dot Night"></i>Noche</span></div>
+   <p class="v">Cardamomo, lavanda e iris sobre vainilla. Atalcado, cremoso y seductor.</p>
+   
+   <div class="acc"><span>Atalcado</span><span>Dulce</span><span>Aromático</span><span>Cremoso</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🌰</i>Cardamomo</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🪻</i>Lavanda</span><span class="nt"><i aria-hidden="true">🪻</i>Iris</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🍦</i>Vainilla</span><span class="nt"><i aria-hidden="true">🪵</i>Notas amaderadas</span></div></div>
+   <div class="dupes"><b>Dupes árabes (toca para verlo)</b><ul><li><a class="go" href="#p-b10">Maison Alhambra Glacier Le Noir</a><span class="Cercano">Cercano</span><small>El dupe más recomendado. El fondo es lo más parecido.</small></li></ul></div>
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="a7" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="a7" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="a7" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="a7" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="a7" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.fragrantica.com/perfume/Jean-Paul-Gaultier/Le-Male-Le-Parfum-61856.html" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-a8">
+  <div class="well"><img src="img/a8.jpg" alt="Acqua di Giò Profondo" loading="lazy"></div>
+  <div>
+   <div class="brand">Giorgio Armani</div>
+   <div class="name">Acqua di Giò Profondo</div>
+   <div class="tags"><span><i class="dot Summer"></i>Verano</span><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Day"></i>Día</span></div>
+   <p class="v">Notas marinas, bergamota y mandarina verde sobre romero, lavanda y almizcle mineral. Fresco, profundo y acuático.</p>
+   
+   <div class="acc"><span>Acuático</span><span>Fresco</span><span>Cítrico</span><span>Aromático</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🌊</i>Notas marinas</span><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span><span class="nt"><i aria-hidden="true">🍊</i>Mandarina verde</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🌿</i>Romero</span><span class="nt"><i aria-hidden="true">🪻</i>Lavanda</span><span class="nt"><i aria-hidden="true">🪵</i>Ciprés</span><span class="nt"><i aria-hidden="true">🌿</i>Almáciga</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🪨</i>Notas minerales</span><span class="nt"><i aria-hidden="true">✨</i>Almizcle</span><span class="nt"><i aria-hidden="true">🪵</i>Pachulí</span><span class="nt"><i aria-hidden="true">🔶</i>Ámbar</span></div></div>
+   <div class="dupes"><b>Dupes árabes (toca para verlo)</b><ul><li><a class="go" href="#p-b11">Maison Alhambra Jorge di Profondo</a><span class="Cercano">Cercano</span><small>El mejor valorado por la comunidad.</small></li><li><a class="go" href="#p-b12">Arabiyat Prestige Raees</a><span class="Cercano">Cercano</span><small>Algunos dicen que es casi idéntico.</small></li><li><a class="go" href="#p-a11">Afnan 9am Dive</a><span class="Parecido">Parecido</span><small>También está en tu lista.</small></li><li><a class="go" href="#p-b13">Lattafa Liam Blue Shine</a></li><li><a class="go" href="#p-b14">Armaf Tres Nuit Lyric</a></li><li><a class="go" href="#p-b5">Rayhaan Ocean Rush</a><small>Sus notas son casi las mismas que Profondo.</small></li></ul></div>
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="a8" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="a8" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="a8" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="a8" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="a8" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.fragrantica.com/perfume/Giorgio-Armani/Acqua-di-Gio-Profondo-Parfum-90451.html" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-a9">
+  <div class="well"><img src="img/a9.jpg" alt="Toy Boy" loading="lazy"></div>
+  <div>
+   <div class="brand">Moschino</div>
+   <div class="name">Toy Boy</div>
+   <div class="tags"><span><i class="dot Fall"></i>Otoño</span><span><i class="dot Winter"></i>Invierno</span><span><i class="dot Night"></i>Noche</span></div>
+   <p class="v">Pera y pimienta rosa sobre rosa, clavo, nuez moscada y ámbar. Especiado, floral y amaderado.</p>
+   
+   <div class="acc"><span>Especiado</span><span>Amaderado</span><span>Floral</span><span>Frutal</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🍐</i>Pera</span><span class="nt"><i aria-hidden="true">🌶️</i>Pimienta rosa</span><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🌹</i>Rosa</span><span class="nt"><i aria-hidden="true">🌰</i>Clavo</span><span class="nt"><i aria-hidden="true">🌰</i>Nuez moscada</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🔶</i>Ámbar</span><span class="nt"><i aria-hidden="true">🪵</i>Vetiver</span><span class="nt"><i aria-hidden="true">🪵</i>Madera de cachemira</span></div></div>
+   <div class="dupes"><b>Dupes árabes (toca para verlo)</b><ul><li><a class="go" href="#p-b15">Emper Chic Boy Eau de Parfum</a></li></ul></div>
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="a9" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="a9" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="a9" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="a9" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="a9" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.fragrantica.com/perfume/Moschino/Toy-Boy-55858.html" target="_blank" rel="noopener">Más info</a></div>
+  </article></div><h2>Árabe<span>19</span></h2><div class="grid"><article class="card" id="p-a10">
+  <div class="well"><img src="img/a10.jpg" alt="Odyssey Limoni (EDP)" loading="lazy"></div>
+  <div>
+   <div class="brand">Armaf</div>
+   <div class="name">Odyssey Limoni (EDP)</div>
+   <div class="tags"><span><i class="dot Summer"></i>Verano</span><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Day"></i>Día</span></div>
+   <p class="v">Limón, naranja y bergamota sobre jengibre, notas marinas y té. Brillante y jugoso, como una limonada.</p>
+   <p class="cmp">Original: no copia a ningún perfume de diseñador. A algunos les recuerda a LV Afternoon Swim.</p>
+   <div class="acc"><span>Cítrico</span><span>Fresco</span><span>Dulce</span><span>Acuático</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🍋</i>Limón</span><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span><span class="nt"><i aria-hidden="true">🍊</i>Mandarina</span><span class="nt"><i aria-hidden="true">🍊</i>Naranja dulce</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🫚</i>Jengibre</span><span class="nt"><i aria-hidden="true">🍊</i>Azahar</span><span class="nt"><i aria-hidden="true">🌊</i>Notas marinas</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🍵</i>Té</span><span class="nt"><i aria-hidden="true">🔶</i>Ámbar</span><span class="nt"><i aria-hidden="true">✨</i>Almizcle</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="a10" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="a10" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="a10" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="a10" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="a10" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.fragrantica.com/perfume/Armaf/Odyssey-Limoni-Fresh-98695.html" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-a11">
+  <div class="well"><img src="img/a11.jpg" alt="9am Dive" loading="lazy"></div>
+  <div>
+   <div class="brand">Afnan</div>
+   <div class="name">9am Dive</div>
+   <div class="tags"><span><i class="dot Summer"></i>Verano</span><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Day"></i>Día</span></div>
+   <p class="v">Limón, menta y grosella negra sobre manzana, incienso y maderas. Fresco, azul y acuático.</p>
+   <p class="cmp"><a class="go" href="#p-a8">Original: Afnan no indica inspiración. Se compara con Bleu de Chanel y Acqua di Giò Profondo.</a></p>
+   <div class="acc"><span>Fresco</span><span>Cítrico</span><span>Acuático</span><span>Frutal</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🍋</i>Limón</span><span class="nt"><i aria-hidden="true">🌿</i>Menta</span><span class="nt"><i aria-hidden="true">🫐</i>Grosella negra</span><span class="nt"><i aria-hidden="true">🌶️</i>Pimienta rosa</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🍏</i>Manzana</span><span class="nt"><i aria-hidden="true">🪵</i>Cedro</span><span class="nt"><i aria-hidden="true">🕯️</i>Incienso</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🫚</i>Jengibre</span><span class="nt"><i aria-hidden="true">🪵</i>Sándalo</span><span class="nt"><i aria-hidden="true">🪵</i>Pachulí</span><span class="nt"><i aria-hidden="true">🌼</i>Jazmín</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="a11" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="a11" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="a11" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="a11" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="a11" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.fragrantica.com/perfume/Afnan/9am-Dive-78611.html" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-a12">
+  <div class="well"><img src="img/a12.jpg" alt="Evoke Gold (para él)" loading="lazy"></div>
+  <div>
+   <div class="brand">Ajmal</div>
+   <div class="name">Evoke Gold (para él)</div>
+   <div class="tags"><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Fall"></i>Otoño</span><span><i class="dot Day"></i>Día</span></div>
+   <p class="v">Neroli y pimienta sobre iris, ámbar y geranio. Limpio, atalcado y jabonoso.</p>
+   <p class="cmp">Dupe de Prada L’Homme</p>
+   <div class="acc"><span>Atalcado</span><span>Floral</span><span>Amaderado</span><span>Aromático</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🌼</i>Neroli</span><span class="nt"><i aria-hidden="true">🌶️</i>Pimienta</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🪻</i>Raíz de iris</span><span class="nt"><i aria-hidden="true">🔶</i>Ámbar</span><span class="nt"><i aria-hidden="true">🌺</i>Geranio</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🪵</i>Cedro</span><span class="nt"><i aria-hidden="true">🪵</i>Pachulí</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="a12" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="a12" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="a12" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="a12" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="a12" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.fragrantica.com/perfume/Ajmal/Evoke-Gold-For-Him-51252.html" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-a13">
+  <div class="well"><img src="img/13.jpg" alt="Turathi Blue (EDP)" loading="lazy"></div>
+  <div>
+   <div class="brand">Afnan</div>
+   <div class="name">Turathi Blue (EDP)</div>
+   <div class="tags"><span><i class="dot Summer"></i>Verano</span><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Day"></i>Día</span></div>
+   <p class="v">Mandarina y bergamota sobre maderas ambaradas. Cítrico fresco para el día a día.</p>
+   <p class="cmp">Dupe de Bvlgari Tygar</p>
+   <div class="acc"><span>Cítrico</span><span>Fresco</span><span>Frutal</span><span>Amaderado</span><span>Acuático</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🍊</i>Mandarina</span><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🔶</i>Ámbar</span><span class="nt"><i aria-hidden="true">🪵</i>Notas amaderadas</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">✨</i>Almizcle</span><span class="nt"><i aria-hidden="true">🧊</i>Especias</span><span class="nt"><i aria-hidden="true">🪵</i>Pachulí</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="a13" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="a13" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="a13" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="a13" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="a13" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.parfumo.com/Perfumes/Afnan_Perfumes/turathi-blue" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-b1">
+  <div class="well"><img src="img/b1.jpg" alt="Versencia Rouge" loading="lazy"></div>
+  <div>
+   <div class="brand">Maison Alhambra</div>
+   <div class="name">Versencia Rouge</div>
+   <div class="tags"><span><i class="dot Fall"></i>Otoño</span><span><i class="dot Winter"></i>Invierno</span><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Night"></i>Noche</span></div>
+   <p class="v">Cítricos, pimienta y romero sobre rosa, vainilla y tonka. Especiado, dulce y cálido.</p>
+   <p class="cmp"><a class="go" href="#p-a2">Dupe de Versace Eros Flame</a></p>
+   <div class="acc"><span>Cítrico</span><span>Especiado</span><span>Dulce</span><span>Amaderado</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🍊</i>Mandarina</span><span class="nt"><i aria-hidden="true">🍋</i>Limón</span><span class="nt"><i aria-hidden="true">🌶️</i>Pimienta</span><span class="nt"><i aria-hidden="true">🍊</i>Chinotto</span><span class="nt"><i aria-hidden="true">🌿</i>Romero</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🌹</i>Rosa</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🍦</i>Vainilla</span><span class="nt"><i aria-hidden="true">🪵</i>Sándalo</span><span class="nt"><i aria-hidden="true">🫘</i>Haba tonka</span><span class="nt"><i aria-hidden="true">🪵</i>Pachulí</span><span class="nt"><i aria-hidden="true">🍃</i>Musgo de roble</span><span class="nt"><i aria-hidden="true">🪵</i>Cedro</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="b1" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="b1" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="b1" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="b1" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="b1" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.fragrantica.com/perfume/Maison-Alhambra/Versencia-Rouge-133188.html" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-b2">
+  <div class="well"><img src="img/b2.jpg" alt="Fade Denim Edit" loading="lazy"></div>
+  <div>
+   <div class="brand">Armaf</div>
+   <div class="name">Fade Denim Edit</div>
+   <div class="tags"><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Summer"></i>Verano</span><span><i class="dot Fall"></i>Otoño</span><span><i class="dot Both"></i>Día y noche</span></div>
+   <p class="v">Mandarina, bergamota y manzana verde sobre vainilla, cedro y ámbar. Dulce y fresco.</p>
+   <p class="cmp"><a class="go" href="#p-a2">Dupe de Versace Eros Flame (las reseñas lo ven más cerca de Eros EDT)</a></p>
+   <div class="acc"><span>Fresco</span><span>Cítrico</span><span>Dulce</span><span>Especiado</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🍊</i>Mandarina</span><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🍏</i>Manzana verde</span><span class="nt"><i aria-hidden="true">🌺</i>Geranio</span><span class="nt"><i aria-hidden="true">🍃</i>Musgo de roble</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🍦</i>Vainilla</span><span class="nt"><i aria-hidden="true">🪵</i>Cedro</span><span class="nt"><i aria-hidden="true">🔶</i>Ámbar</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="b2" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="b2" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="b2" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="b2" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="b2" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.fragrantica.com/perfume/Armaf/Fade-Denim-Edit-94312.html" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-b3">
+  <div class="well"><img src="img/b3.jpg" alt="Aura Fresh" loading="lazy"></div>
+  <div>
+   <div class="brand">Armaf</div>
+   <div class="name">Aura Fresh</div>
+   <div class="tags"><span><i class="dot Summer"></i>Verano</span><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Day"></i>Día</span></div>
+   <p class="v">Carambola, limón y cardamomo sobre salvia, pimienta y maderas. Fresco y un poco especiado.</p>
+   <p class="cmp"><a class="go" href="#p-a3">Dupe de Versace Man Eau Fraîche</a></p>
+   <div class="acc"><span>Cítrico</span><span>Fresco</span><span>Aromático</span><span>Amaderado</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🍇</i>Carambola</span><span class="nt"><i aria-hidden="true">🍋</i>Limón</span><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span><span class="nt"><i aria-hidden="true">🌰</i>Cardamomo</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🌿</i>Salvia</span><span class="nt"><i aria-hidden="true">🌶️</i>Pimienta</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🪵</i>Notas amaderadas</span><span class="nt"><i aria-hidden="true">✨</i>Almizcle</span><span class="nt"><i aria-hidden="true">🪵</i>Cedro</span><span class="nt"><i aria-hidden="true">🔶</i>Ámbar</span><span class="nt"><i aria-hidden="true">🏵️</i>Azafrán</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="b3" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="b3" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="b3" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="b3" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="b3" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.fragrantica.com/perfume/Armaf/Aura-Fresh-84603.html" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-b4">
+  <div class="well"><img src="img/b4.jpg" alt="Alpine Homme Sport" loading="lazy"></div>
+  <div>
+   <div class="brand">Maison Alhambra</div>
+   <div class="name">Alpine Homme Sport</div>
+   <div class="tags"><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Summer"></i>Verano</span><span><i class="dot Day"></i>Día</span></div>
+   <p class="v">Mandarina, menta y salvia sobre cedro, tonka y almizcle. Limpio y deportivo.</p>
+   <p class="cmp"><a class="go" href="#p-a4">Dupe de Chanel Allure Homme Sport, parecido a Versace Pour Homme</a></p>
+   <div class="acc"><span>Cítrico</span><span>Aromático</span><span>Fresco</span><span>Amaderado</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🍊</i>Mandarina</span><span class="nt"><i aria-hidden="true">🌿</i>Menta</span><span class="nt"><i aria-hidden="true">🪵</i>Ciprés</span><span class="nt"><i aria-hidden="true">🌿</i>Salvia</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🌶️</i>Pimienta</span><span class="nt"><i aria-hidden="true">🪵</i>Cedro</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🫘</i>Haba tonka</span><span class="nt"><i aria-hidden="true">✨</i>Almizcle</span><span class="nt"><i aria-hidden="true">🪵</i>Sándalo</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="b4" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="b4" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="b4" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="b4" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="b4" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.fragrantica.com/perfume/Maison-Alhambra/Alpine-Homme-Sport-83311.html" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-b6">
+  <div class="well"><img src="img/b6.jpg" alt="Wajood" loading="lazy"></div>
+  <div>
+   <div class="brand">Lattafa</div>
+   <div class="name">Wajood</div>
+   <div class="tags"><span><i class="dot Fall"></i>Otoño</span><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Both"></i>Día y noche</span></div>
+   <p class="v">Notas marinas y pimienta rosa sobre vetiver, pachulí y sándalo. Acuático, pero oscuro y amaderado.</p>
+   <p class="cmp"><a class="go" href="#p-a5">Dupe de Kenzo Homme</a></p>
+   <div class="acc"><span>Acuático</span><span>Aromático</span><span>Amaderado</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🌊</i>Notas marinas</span><span class="nt"><i aria-hidden="true">🌶️</i>Pimienta rosa</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🪵</i>Vetiver</span><span class="nt"><i aria-hidden="true">🪵</i>Pachulí</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🪵</i>Sándalo</span><span class="nt"><i aria-hidden="true">🔶</i>Ámbar</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="b6" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="b6" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="b6" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="b6" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="b6" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.fragrantica.com/perfume/Lattafa-Perfumes/Wajood-80467.html" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-b7">
+  <div class="well"><img src="img/b7.jpg" alt="Odyssey Homme White Edition" loading="lazy"></div>
+  <div>
+   <div class="brand">Armaf</div>
+   <div class="name">Odyssey Homme White Edition</div>
+   <div class="tags"><span><i class="dot Fall"></i>Otoño</span><span><i class="dot Winter"></i>Invierno</span><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Both"></i>Día y noche</span></div>
+   <p class="v">Menta, pimienta rosa y cardamomo sobre piña, vainilla y maderas. Dulce y fresco a la vez.</p>
+   <p class="cmp"><a class="go" href="#p-a6">Dupe de Stronger With You</a></p>
+   <div class="acc"><span>Dulce</span><span>Especiado</span><span>Aromático</span><span>Fresco</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🌰</i>Cardamomo</span><span class="nt"><i aria-hidden="true">🌶️</i>Pimienta rosa</span><span class="nt"><i aria-hidden="true">🌿</i>Menta</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🌿</i>Salvia</span><span class="nt"><i aria-hidden="true">🌊</i>Notas acuáticas</span><span class="nt"><i aria-hidden="true">🍍</i>Piña</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🍦</i>Vainilla</span><span class="nt"><i aria-hidden="true">🔶</i>Madera ambarada</span><span class="nt"><i aria-hidden="true">🪵</i>Cedro</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="b7" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="b7" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="b7" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="b7" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="b7" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.fragrantica.com/perfume/Armaf/Odyssey-Homme-White-Edition-64466.html" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-b8">
+  <div class="well"><img src="img/b8.jpg" alt="Your Touch Intense" loading="lazy"></div>
+  <div>
+   <div class="brand">Maison Alhambra</div>
+   <div class="name">Your Touch Intense</div>
+   <div class="tags"><span><i class="dot Fall"></i>Otoño</span><span><i class="dot Winter"></i>Invierno</span><span><i class="dot Night"></i>Noche</span></div>
+   <p class="v">Pimienta rosa y enebro sobre toffee, canela y lavanda; fondo de vainilla, tonka y ante. Dulce y potente.</p>
+   <p class="cmp"><a class="go" href="#p-a6">Dupe de Stronger With You Intensely</a></p>
+   <div class="acc"><span>Dulce</span><span>Especiado</span><span>Gourmand</span><span>Ambarado</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🌶️</i>Pimienta rosa</span><span class="nt"><i aria-hidden="true">🪻</i>Violeta</span><span class="nt"><i aria-hidden="true">🫐</i>Enebro</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🍮</i>Toffee</span><span class="nt"><i aria-hidden="true">🌰</i>Canela</span><span class="nt"><i aria-hidden="true">🪻</i>Lavanda</span><span class="nt"><i aria-hidden="true">🌿</i>Salvia esclarea</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🍦</i>Vainilla</span><span class="nt"><i aria-hidden="true">🫘</i>Haba tonka</span><span class="nt"><i aria-hidden="true">🔶</i>Ámbar</span><span class="nt"><i aria-hidden="true">🧥</i>Ante</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="b8" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="b8" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="b8" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="b8" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="b8" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.fragrantica.com/perfume/Maison-Alhambra/Your-Touch-Intense-120258.html" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-b9">
+  <div class="well"><img src="img/b9.jpg" alt="Khamrah" loading="lazy"></div>
+  <div>
+   <div class="brand">Lattafa</div>
+   <div class="name">Khamrah</div>
+   <div class="tags"><span><i class="dot Fall"></i>Otoño</span><span><i class="dot Winter"></i>Invierno</span><span><i class="dot Night"></i>Noche</span></div>
+   <p class="v">Canela y nuez moscada sobre dátiles, praliné y vainilla. Licoroso, dulce y muy cálido.</p>
+   <p class="cmp"><a class="go" href="#p-a6">Dupe de Kilian Angels’ Share, parecido a Stronger With You Intensely</a></p>
+   <div class="acc"><span>Dulce</span><span>Especiado</span><span>Gourmand</span><span>Ambarado</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🌰</i>Canela</span><span class="nt"><i aria-hidden="true">🌰</i>Nuez moscada</span><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🌴</i>Dátiles</span><span class="nt"><i aria-hidden="true">🍮</i>Praliné</span><span class="nt"><i aria-hidden="true">🌼</i>Nardo</span><span class="nt"><i aria-hidden="true">✨</i>Mahonial</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🍦</i>Vainilla</span><span class="nt"><i aria-hidden="true">🫘</i>Haba tonka</span><span class="nt"><i aria-hidden="true">🔶</i>Madera ambarada</span><span class="nt"><i aria-hidden="true">🕯️</i>Mirra</span><span class="nt"><i aria-hidden="true">🕯️</i>Benjuí</span><span class="nt"><i aria-hidden="true">🪵</i>Akigalawood</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="b9" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="b9" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="b9" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="b9" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="b9" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.fragrantica.com/perfume/Lattafa-Perfumes/Khamrah-75805.html" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-b10">
+  <div class="well"><img src="img/b10.jpg" alt="Glacier Le Noir" loading="lazy"></div>
+  <div>
+   <div class="brand">Maison Alhambra</div>
+   <div class="name">Glacier Le Noir</div>
+   <div class="tags"><span><i class="dot Fall"></i>Otoño</span><span><i class="dot Winter"></i>Invierno</span><span><i class="dot Night"></i>Noche</span></div>
+   <p class="v">Cardamomo, lavanda e iris sobre vainilla. Atalcado y cremoso.</p>
+   <p class="cmp"><a class="go" href="#p-a7">Dupe de JPG Le Male Le Parfum</a></p>
+   <div class="acc"><span>Atalcado</span><span>Dulce</span><span>Aromático</span><span>Cremoso</span></div>
+   <div class="ng"><b>Notas</b><div><span class="nt"><i aria-hidden="true">🌰</i>Cardamomo</span><span class="nt"><i aria-hidden="true">🪻</i>Lavanda</span><span class="nt"><i aria-hidden="true">🪻</i>Iris</span><span class="nt"><i aria-hidden="true">🍦</i>Vainilla</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="b10" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="b10" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="b10" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="b10" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="b10" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.fragrantica.com/perfume/Maison-Alhambra/Glacier-Le-Noir-93646.html" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-b11">
+  <div class="well"><img src="img/b11.jpg" alt="Jorge di Profondo" loading="lazy"></div>
+  <div>
+   <div class="brand">Maison Alhambra</div>
+   <div class="name">Jorge di Profondo</div>
+   <div class="tags"><span><i class="dot Summer"></i>Verano</span><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Day"></i>Día</span></div>
+   <p class="v">Notas marinas, bergamota y mandarina verde sobre romero, lavanda y almizcle mineral. Acuático y profundo.</p>
+   <p class="cmp"><a class="go" href="#p-a8">Dupe de Acqua di Giò Profondo</a></p>
+   <div class="acc"><span>Acuático</span><span>Aromático</span><span>Fresco</span><span>Cítrico</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🌊</i>Notas marinas</span><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span><span class="nt"><i aria-hidden="true">🍊</i>Mandarina verde</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🌿</i>Romero</span><span class="nt"><i aria-hidden="true">🪻</i>Lavanda</span><span class="nt"><i aria-hidden="true">🪵</i>Ciprés</span><span class="nt"><i aria-hidden="true">🌿</i>Almáciga</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🪨</i>Notas minerales</span><span class="nt"><i aria-hidden="true">✨</i>Almizcle</span><span class="nt"><i aria-hidden="true">🪵</i>Pachulí</span><span class="nt"><i aria-hidden="true">🔶</i>Ámbar</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="b11" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="b11" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="b11" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="b11" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="b11" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.fragrantica.com/perfume/Maison-Alhambra/Jorge-di-Profondo-93815.html" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-b12">
+  <div class="well"><img src="img/b12.jpg" alt="Raees" loading="lazy"></div>
+  <div>
+   <div class="brand">Arabiyat Prestige</div>
+   <div class="name">Raees</div>
+   <div class="tags"><span><i class="dot Summer"></i>Verano</span><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Day"></i>Día</span></div>
+   <p class="v">Romero, bergamota y mandarina sobre notas marinas, manzana y geranio. Fresco y acuático.</p>
+   <p class="cmp"><a class="go" href="#p-a8">Dupe de Acqua di Giò Profondo</a></p>
+   <div class="acc"><span>Acuático</span><span>Aromático</span><span>Fresco</span><span>Cítrico</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🌿</i>Romero</span><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span><span class="nt"><i aria-hidden="true">🍊</i>Mandarina</span><span class="nt"><i aria-hidden="true">🪵</i>Ciprés</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🌊</i>Notas marinas</span><span class="nt"><i aria-hidden="true">🍏</i>Manzana</span><span class="nt"><i aria-hidden="true">🌺</i>Geranio</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🪵</i>Pachulí</span><span class="nt"><i aria-hidden="true">✨</i>Almizcle</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="b12" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="b12" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="b12" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="b12" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="b12" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.fragrantica.com/perfume/Arabiyat-Prestige/Raees-115539.html" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-b13">
+  <div class="well"><img src="img/b13.jpg" alt="Liam Blue Shine" loading="lazy"></div>
+  <div>
+   <div class="brand">Lattafa</div>
+   <div class="name">Liam Blue Shine</div>
+   <div class="tags"><span><i class="dot Summer"></i>Verano</span><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Day"></i>Día</span></div>
+   <p class="v">Bergamota, romero y pimienta sobre notas marinas y violeta. Fresco y algo especiado.</p>
+   <p class="cmp"><a class="go" href="#p-a8">Dupe de Acqua di Giò Profondo</a></p>
+   <div class="acc"><span>Fresco</span><span>Especiado</span><span>Acuático</span><span>Aromático</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span><span class="nt"><i aria-hidden="true">🌿</i>Romero</span><span class="nt"><i aria-hidden="true">🌶️</i>Pimienta</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🌊</i>Notas marinas</span><span class="nt"><i aria-hidden="true">🪻</i>Violeta</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">✨</i>Almizcle</span><span class="nt"><i aria-hidden="true">🔶</i>Ámbar</span><span class="nt"><i aria-hidden="true">🪵</i>Pachulí</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="b13" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="b13" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="b13" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="b13" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="b13" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.fragrantica.com/perfume/Lattafa-Perfumes/Liam-Blue-Shine-85096.html" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-b14">
+  <div class="well"><img src="img/b14.jpg" alt="Tres Nuit Lyric" loading="lazy"></div>
+  <div>
+   <div class="brand">Armaf</div>
+   <div class="name">Tres Nuit Lyric</div>
+   <div class="tags"><span><i class="dot Summer"></i>Verano</span><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Day"></i>Día</span></div>
+   <p class="v">Notas acuáticas, mandarina y bergamota sobre romero, lavanda y ciprés. Acuático y limpio.</p>
+   <p class="cmp"><a class="go" href="#p-a8">Dupe de Acqua di Giò Profondo</a></p>
+   <div class="acc"><span>Acuático</span><span>Fresco</span><span>Aromático</span><span>Cítrico</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🌊</i>Notas marinas</span><span class="nt"><i aria-hidden="true">🍊</i>Mandarina</span><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🌿</i>Romero</span><span class="nt"><i aria-hidden="true">🪻</i>Lavanda</span><span class="nt"><i aria-hidden="true">🪵</i>Ciprés</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">✨</i>Almizcle</span><span class="nt"><i aria-hidden="true">🪵</i>Pachulí</span><span class="nt"><i aria-hidden="true">🔶</i>Ámbar</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="b14" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="b14" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="b14" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="b14" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="b14" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.fragrantica.com/perfume/Armaf/Tres-Nuit-Lyric-70100.html" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-b5">
+  <div class="well"><img src="img/b5.jpg" alt="Ocean Rush" loading="lazy"></div>
+  <div>
+   <div class="brand">Rayhaan</div>
+   <div class="name">Ocean Rush</div>
+   <div class="tags"><span><i class="dot Summer"></i>Verano</span><span><i class="dot Spring"></i>Primavera</span><span><i class="dot Day"></i>Día</span></div>
+   <p class="v">Notas marinas, bergamota y mandarina sobre lavanda, romero y ámbar. Acuático y fresco.</p>
+   <p class="cmp"><a class="go" href="#p-a8">Dupe de Acqua di Giò Profondo</a></p>
+   <div class="acc"><span>Acuático</span><span>Fresco</span><span>Aromático</span><span>Cítrico</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🌊</i>Notas marinas</span><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span><span class="nt"><i aria-hidden="true">🍊</i>Mandarina</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🪻</i>Lavanda</span><span class="nt"><i aria-hidden="true">🪵</i>Ciprés</span><span class="nt"><i aria-hidden="true">🌿</i>Romero</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🔶</i>Ámbar</span><span class="nt"><i aria-hidden="true">✨</i>Almizcle</span><span class="nt"><i aria-hidden="true">🪵</i>Pachulí</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="b5" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="b5" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="b5" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="b5" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="b5" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://www.fragrantica.com/perfume/Rayhaan/Ocean-Rush-107857.html" target="_blank" rel="noopener">Más info</a></div>
+  </article><article class="card" id="p-b15">
+  <div class="well"><img src="img/b15.jpg" alt="Chic Boy (EDP)" loading="lazy"></div>
+  <div>
+   <div class="brand">Emper</div>
+   <div class="name">Chic Boy (EDP)</div>
+   <div class="tags"><span><i class="dot Fall"></i>Otoño</span><span><i class="dot Winter"></i>Invierno</span><span><i class="dot Night"></i>Noche</span></div>
+   <p class="v">Pimienta rosa, pera y nuez moscada sobre rosa, clavo y magnolia; fondo de vetiver y ámbar. Especiado y floral.</p>
+   <p class="cmp"><a class="go" href="#p-a9">Dupe de Moschino Toy Boy</a></p>
+   <div class="acc"><span>Especiado</span><span>Amaderado</span><span>Floral</span><span>Frutal</span></div>
+   <div class="ng"><b>Salida</b><div><span class="nt"><i aria-hidden="true">🌶️</i>Pimienta rosa</span><span class="nt"><i aria-hidden="true">🍐</i>Pera</span><span class="nt"><i aria-hidden="true">🌰</i>Nuez moscada</span><span class="nt"><i aria-hidden="true">🌿</i>Elemi</span><span class="nt"><i aria-hidden="true">🍋</i>Bergamota</span></div></div><div class="ng"><b>Corazón</b><div><span class="nt"><i aria-hidden="true">🌹</i>Rosa</span><span class="nt"><i aria-hidden="true">🌰</i>Clavo</span><span class="nt"><i aria-hidden="true">🌼</i>Magnolia</span><span class="nt"><i aria-hidden="true">🌼</i>Flor de lino</span></div></div><div class="ng"><b>Fondo</b><div><span class="nt"><i aria-hidden="true">🪵</i>Madera de cachemira</span><span class="nt"><i aria-hidden="true">🪵</i>Vetiver</span><span class="nt"><i aria-hidden="true">🪵</i>Sándalo</span><span class="nt"><i aria-hidden="true">🔶</i>Ámbar</span></div></div>
+   
+  </div>
+  <div class="act"><div class="rate" role="group"><button data-id="b15" data-r="1" aria-pressed="false" title="Horrible" aria-label="Horrible">🤮</button><button data-id="b15" data-r="2" aria-pressed="false" title="No convence" aria-label="No convence">🤢</button><button data-id="b15" data-r="3" aria-pressed="false" title="Zafable" aria-label="Zafable">😐</button><button data-id="b15" data-r="4" aria-pressed="false" title="Me gusta" aria-label="Me gusta">😊</button><button data-id="b15" data-r="5" aria-pressed="false" title="Me encanta" aria-label="Me encanta">😍</button></div><a href="https://tripletraders.com/products/chic-boy-eau-de-parfum-spray-by-emper-100ml-3-4oz" target="_blank" rel="noopener">Más info</a></div>
+  </article></div></section></main>
+<footer id="foot">Notas y fotos de Parfumo y Fragrantica. “Dupe de” y “Huele parecido a” vienen de las comparaciones y reseñas de la comunidad de Parfumo: son opiniones, no análisis. Estación, día/noche y descripciones son mi lectura de las notas.</footer>
+<script>
+{
+const D=[{"id": 1, "g": "f", "b": "Armaf", "n": "Club de Nuit Maleka", "img": "img/1.jpg", "s": ["Spring", "Fall"], "t": "Both", "v": "Lichi y frambuesa jugosos con un fondo atalcado de iris. Juguetón y dulce.", "a": ["Frutal", "Floral", "Atalcado", "Dulce", "Sintético"], "top": [], "mid": [], "base": [["🍒", "Lichi"], ["🔶", "Ambroxan"], ["🍮", "Praliné"], ["🍓", "Frambuesa"], ["🍋", "Bergamota"], ["🪻", "Raíz de iris"], ["🪵", "Sándalo"], ["🌶️", "Pimienta rosa"]], "u": "https://www.parfumo.com/Perfumes/Armaf/club-de-nuit-maleka", "dk": "like", "dv": "Lancôme La Vie est Belle L’Elixir, PDM Delina Exclusif"}, {"id": 2, "g": "f", "b": "Lattafa", "n": "Dalal", "img": "img/2.jpg", "s": ["Spring", "Summer"], "t": "Day", "v": "Manzana y azahar luminosos sobre vainilla cremosa. Dulce, limpio y alegre.", "a": ["Dulce", "Floral", "Frutal", "Cremoso", "Fresco"], "top": [["🍊", "Mandarina"], ["🍏", "Manzana amarilla"]], "mid": [["🌼", "Jazmín"], ["🌼", "Ylang-ylang"], ["🍊", "Azahar"]], "base": [["✨", "Almizcle"], ["🍃", "Musgo de roble"], ["🍦", "Vainilla"]], "u": "https://www.parfumo.com/Perfumes/Lattafa/dalal", "dk": "like", "dv": "Rabanne Million Gold for Her"}, {"id": 3, "g": "f", "b": "Lattafa", "n": "Angham", "img": "img/3.jpg", "s": ["Fall", "Winter"], "t": "Night", "v": "Cacao y praliné con lavanda y jengibre. Acogedor, gourmand, para una cita.", "a": ["Dulce", "Floral", "Cremoso", "Gourmand", "Especiado"], "top": [["🫚", "Jengibre"], ["🍊", "Mandarina"], ["🌶️", "Pimienta rosa"]], "mid": [["🪻", "Lavanda"], ["🌼", "Jazmín"], ["🍮", "Praliné"], ["🍫", "Cacao"]], "base": [["🍦", "Vainilla"], ["✨", "Almizcle"], ["🔶", "Ámbar"]], "u": "https://www.parfumo.com/Perfumes/Lattafa/angham-eau-de-parfum-1", "dk": "dupe", "dv": "Burberry Goddess"}, {"id": 4, "g": "f", "b": "Lattafa", "n": "Éclaire", "img": "img/4.jpg", "s": ["Fall", "Winter"], "t": "Both", "v": "Caramelo, leche y miel. Un gourmand muy dulce, como un postre.", "a": ["Dulce", "Gourmand", "Cremoso", "Sintético", "Atalcado"], "top": [["🍮", "Caramelo"], ["🥛", "Leche"], ["🍮", "Azúcar"]], "mid": [["🍯", "Miel"], ["🌼", "Flores blancas"]], "base": [["🍮", "Praliné"], ["🍦", "Vainilla"], ["✨", "Almizcle"]], "u": "https://www.parfumo.com/Perfumes/Lattafa/eclaire", "dk": "orig", "dv": "Original. Se compara con Bianco Latte (Giardini di Toscana)"}, {"id": 5, "g": "f", "b": "Assaf", "n": "Arrogate Pink", "img": "img/5.jpg", "s": ["Spring", "Summer"], "t": "Day", "v": "Almendra suave, albaricoque y violeta. Atalcado, bonito y fácil de llevar.", "a": ["Atalcado", "Frutal", "Floral", "Dulce", "Fresco"], "top": [["🥜", "Almendra"], ["🌼", "Neroli"], ["🍊", "Azahar"]], "mid": [["🍑", "Albaricoque"], ["🌼", "Jazmín"], ["🪻", "Violeta"]], "base": [["🌼", "Jazmín"], ["✨", "Almizcle"], ["🪵", "Sándalo"]], "u": "https://www.parfumo.com/Perfumes/assaf/arrogate-pink", "dk": "orig", "dv": "Original: no encontré ningún perfume de diseñador equivalente"}, {"id": 6, "g": "f", "b": "Assaf", "n": "Gris Erik", "img": "img/6.jpg", "s": ["Spring", "Fall"], "t": "Day", "v": "Bergamota, rosa, pachulí y musgo de roble. Amaderado floral fresco, elegante y adulto.", "a": ["Fresco", "Amaderado", "Especiado", "Floral"], "top": [], "mid": [], "base": [["🔶", "Ámbar"], ["🍋", "Bergamota"], ["🪵", "Cedro"], ["🌼", "Jazmín"], ["🍃", "Musgo de roble"], ["🪵", "Pachulí"], ["🌹", "Rosa"], ["🪵", "Sándalo"]], "u": "https://www.parfumo.com/Perfumes/assaf/gris-erik", "dk": "dupe", "dv": "Dior Gris Dior"}, {"id": 7, "g": "m", "b": "Afnan", "n": "9PM", "img": "img/7.jpg", "s": ["Fall", "Winter"], "t": "Night", "v": "Manzana, canela y vainilla. Dulce y potente, para salir de fiesta.", "a": ["Dulce", "Frutal", "Sintético", "Cremoso", "Gourmand"], "top": [["🍏", "Manzana"], ["🪻", "Lavanda de Provenza"], ["🌰", "Canela"], ["🍋", "Bergamota"]], "mid": [["🌼", "Lirio de los valles"], ["🍊", "Azahar"]], "base": [["🍦", "Vainilla"], ["🫘", "Haba tonka"], ["🪵", "Pachulí"], ["🔶", "Ámbar"]], "u": "https://www.parfumo.com/Perfumes/Afnan_Perfumes/9pm", "dk": "dupe", "dv": "JPG Ultra Male"}, {"id": 8, "g": "m", "b": "Afnan", "n": "9PM Night Out", "img": "img/8.jpg", "s": ["Spring", "Fall"], "t": "Night", "v": "Pitahaya, manzana y coñac sobre toffee y ante. Frutal y dulce, de fiesta.", "a": ["Frutal", "Dulce", "Sintético", "Fresco", "Amaderado"], "top": [["🍇", "Pitahaya"], ["🍏", "Manzana"], ["🥃", "Coñac"], ["🪻", "Lavanda"], ["🍋", "Bergamota"]], "mid": [["🌰", "Cardamomo"], ["🪵", "Cedro"], ["✨", "Mahonial"], ["🧥", "Ante"], ["🍮", "Toffee"]], "base": [["🪵", "Akigalawood"], ["🔶", "Ambrofix"], ["🪵", "Pachulí"], ["🫘", "Haba tonka"]], "u": "https://www.parfumo.com/Perfumes/Afnan_Perfumes/9pm-night-out", "dk": "like", "dv": "Azzaro The Most Wanted Parfum, JPG Le Beau Le Parfum"}, {"id": 9, "g": "m", "b": "Armaf", "n": "Checkmate King", "img": "img/9.jpg", "s": ["Fall", "Winter"], "t": "Night", "v": "Ciruela y castaña sobre sándalo atalcado. Cálido, dulce y acogedor.", "a": ["Dulce", "Atalcado", "Cremoso", "Amaderado", "Gourmand"], "top": [["🍇", "Notas frutales"], ["🍑", "Ciruela mirabel"]], "mid": [["🌰", "Castaña"], ["🍮", "Notas gourmand"], ["🌰", "Notas especiadas"]], "base": [["🔶", "Ámbar"], ["🕯️", "Notas balsámicas"], ["☁️", "Notas atalcadas"], ["🪵", "Sándalo"]], "u": "https://www.parfumo.com/Perfumes/Armaf/king", "dk": "dupe", "dv": "JPG Scandal pour Homme Absolu"}, {"id": 10, "g": "m", "b": "French Avenue", "n": "Vulcan (Black Friday)", "img": "img/10.jpg", "s": ["Fall", "Winter"], "t": "Night", "v": "Manzana especiada, azafrán y cuero ahumado. Oscuro y atrevido.", "a": ["Cuero", "Especiado", "Ahumado", "Oriental", "Floral"], "top": [["🌰", "Canela"], ["🏵️", "Azafrán"], ["🍏", "Manzana"]], "mid": [["🧥", "Cuero"], ["🌹", "Rosa"]], "base": [["🍃", "Musgo"], ["🪵", "Papiro"], ["🪵", "Pachulí"], ["✨", "Almizcle"]], "u": "https://www.parfumo.com/Perfumes/french-avenue/black-friday", "dk": "dupe", "dv": "Xerjoff Tony Iommi Deified"}, {"id": 11, "g": "m", "b": "Armaf", "n": "Club de Nuit Précieux", "img": "img/11.jpg", "s": ["Spring", "Summer"], "t": "Both", "v": "Piña y cítricos con ambroxan y maderas. Fresco, pulido y versátil.", "a": ["Cítrico", "Frutal", "Fresco", "Especiado", "Dulce"], "top": [["🍋", "Bergamota"], ["🍋", "Limón"], ["🍍", "Piña"], ["🍐", "Pera"], ["🌶️", "Pimienta rosa"], ["🌶️", "Pimienta negra"], ["🍮", "Caramelo"]], "mid": [["🌰", "Anís"], ["🌼", "Lirio de los valles"], ["🍃", "Musgo de roble"], ["🪵", "Maderas blancas"], ["🌼", "Jazmín"]], "base": [["🔶", "Ambroxan"], ["🪵", "Pachulí"], ["🪵", "Cedro"], ["🍦", "Vainilla"], ["✨", "Almizcle blanco"], ["🔶", "Ámbar"], ["🧥", "Cuero"]], "u": "https://www.parfumo.com/Perfumes/Armaf/club-de-nuit-precieux-i", "dk": "dupe", "dv": "Creed Absolu Aventus"}, {"id": 12, "g": "m", "b": "French Avenue", "n": "Liquid Brun Limited Edition", "img": "img/12.jpg", "s": ["Fall", "Winter"], "t": "Both", "v": "Cardamomo, azahar y vainilla-tonka. Cálido, suave y dulce.", "a": ["Dulce", "Especiado", "Gourmand", "Cremoso", "Amaderado"], "top": [["🌰", "Cardamomo"], ["🍋", "Notas cítricas"], ["🪻", "Lavanda"]], "mid": [["🍊", "Azahar"], ["🪵", "Guayaco"], ["🌹", "Rosa"]], "base": [["🫘", "Haba tonka"], ["🍦", "Vainilla"], ["🔶", "Ámbar"], ["🍃", "Musgo de roble"]], "u": "https://www.parfumo.com/Perfumes/french-avenue/liquid-brun-limited-edition", "dk": "dupe", "dv": "PDM Althaïr"}, {"id": 13, "g": "m", "b": "Afnan", "n": "Turathi Blue", "img": "img/13.jpg", "s": ["Spring", "Summer"], "t": "Day", "v": "Mandarina y bergamota sobre maderas ambaradas. Cítrico fresco para el día a día.", "a": ["Cítrico", "Fresco", "Frutal", "Amaderado", "Acuático"], "top": [["🍊", "Mandarina"], ["🍋", "Bergamota"]], "mid": [["🔶", "Ámbar"], ["🪵", "Notas amaderadas"]], "base": [["✨", "Almizcle"], ["🧊", "Especias"], ["🪵", "Pachulí"]], "u": "https://www.parfumo.com/Perfumes/Afnan_Perfumes/turathi-blue", "dk": "dupe", "dv": "Bvlgari Tygar"}, {"id": 14, "g": "m", "b": "Rasasi", "n": "Hawas Black", "img": "img/14.jpg", "s": ["Spring", "Summer"], "t": "Day", "v": "Piña y pomelo con pachulí terroso y musgo. Fresco, con un toque oscuro.", "a": ["Cítrico", "Fresco", "Terroso", "Amaderado", "Verde"], "top": [["🍋", "Bergamota"], ["🍊", "Pomelo"], ["🍍", "Piña"]], "mid": [["🪵", "Cedro"], ["🪵", "Pachulí"], ["🌼", "Jazmín"]], "base": [["🍃", "Musgo de roble"], ["🔶", "Ámbar"], ["🪵", "Notas amaderadas"]], "u": "https://www.parfumo.com/Perfumes/Rasasi/hawas-black-black", "dk": "dupe", "dv": "Nishane Hacivat"}, {"id": 15, "g": "m", "b": "Rasasi", "n": "Hawas Ice", "img": "img/15.jpg", "s": ["Summer"], "t": "Day", "v": "Manzana helada, notas marinas y ciruela. Helado, dulce y acuático, para el calor.", "a": ["Fresco", "Dulce", "Frutal", "Acuático", "Sintético"], "top": [["🧊", "Manzana helada"], ["🍋", "Bergamota italiana"], ["🍋", "Limón italiano"], ["🌰", "Anís estrellado"]], "mid": [["🌊", "Notas marinas"], ["🧊", "Acorde helado"], ["🍑", "Ciruela"], ["🍊", "Azahar"], ["🌰", "Cardamomo de Ceilán"]], "base": [["✨", "Almizcle"], ["🔶", "Ámbar"], ["🧊", "Musgo cristalizado"], ["🪵", "Madera flotante"]], "u": "https://www.parfumo.com/Perfumes/Rasasi/hawas-ice-ice", "dk": "like", "dv": "Rabanne Invictus Aqua"}, {"id": 16, "g": "m", "b": "Rayhaan", "n": "Crimson", "img": "img/16.jpg", "s": ["Fall", "Winter"], "t": "Night", "v": "Canela, cardamomo y vainilla-benjuí. Especiado, dulce y cálido.", "a": ["Especiado", "Dulce", "Oriental", "Amaderado", "Cremoso"], "top": [["🌰", "Canela"], ["🌰", "Cardamomo"], ["🌶️", "Pimienta rosa"]], "mid": [["🌼", "Heliotropina"], ["🪵", "Pachulí"]], "base": [["🍦", "Vainilla"], ["🕯️", "Benjuí"], ["🫘", "Haba tonka"]], "u": "https://www.parfumo.com/Perfumes/rayhaan/crimson", "dk": "dupe", "dv": "Creed Centaurus"}, {"id": 17, "g": "m", "b": "Rayhaan", "n": "Aquatica", "img": "img/17.jpg", "s": ["Summer"], "t": "Day", "v": "Lima, coco, ron blanco y caña de azúcar. Un cóctel tropical de playa.", "a": ["Cítrico", "Fresco", "Dulce", "Cremoso", "Frutal"], "top": [["🍋", "Lima"], ["🥥", "Coco"], ["🍋", "Bergamota"], ["🍊", "Mandarina"]], "mid": [["🫚", "Jengibre"], ["🌺", "Hibisco"], ["🌼", "Jazmín"], ["🌼", "Ylang-ylang"]], "base": [["✨", "Almizcle"], ["🍮", "Caña de azúcar"], ["🥃", "Ron blanco"]], "u": "https://www.parfumo.com/Perfumes/rayhaan/aquatica", "dk": "dupe", "dv": "Creed Virgin Island Water"}, {"id": 18, "g": "m", "b": "Rayhaan", "n": "Obsidian", "img": "img/18.jpg", "s": ["Fall", "Winter"], "t": "Night", "v": "Iris, cuero, rosa y oud. Atalcado, oscuro y elegante.", "a": ["Atalcado", "Cuero", "Dulce", "Amaderado", "Floral"], "top": [], "mid": [], "base": [["🪻", "Iris"], ["🧥", "Cuero"], ["🌹", "Rosa"], ["🪵", "Oud"]], "u": "https://www.parfumo.com/Perfumes/rayhaan/obsidian", "dk": "dupe", "dv": "Dior Homme Parfum"}, {"id": 19, "g": "m", "b": "French Avenue", "n": "Amber Empire", "img": "img/19.jpg", "s": ["Fall", "Winter"], "t": "Night", "v": "Licor, vainilla y maderas ambaradas. Rico, licoroso y oriental.", "a": ["Dulce", "Especiado", "Oriental", "Cremoso", "Amaderado"], "top": [["🪵", "Madera de cachemira"], ["🥃", "Licor"], ["✨", "Notas orientales"], ["🍦", "Vainilla"]], "mid": [["🔶", "Ámbar"], ["🪵", "Cedro"], ["🍮", "Caña de azúcar"]], "base": [["✨", "Almizcle"], ["🫘", "Haba tonka"], ["🪵", "Sándalo"], ["🕯️", "Ládano"]], "u": "https://www.parfumo.com/Perfumes/french-avenue/amber-empire", "dk": "orig", "dv": "Original. Parecido a perfumes nicho de ámbar y tabaco"}, {"id": 20, "g": "m", "b": "Riiffs", "n": "Momento", "img": "img/20.jpg", "s": ["Fall", "Winter"], "t": "Night", "v": "Azafrán, rosa, oud y caramelo. Oriental dulce, muy de Oriente Medio.", "a": ["Dulce", "Oriental", "Especiado", "Gourmand", "Amaderado"], "top": [["🏵️", "Azafrán"], ["🍮", "Azúcar"], ["🍊", "Mandarina"]], "mid": [["🌹", "Rosa de Damasco"], ["🫘", "Haba tonka"], ["🪵", "Oud"]], "base": [["🔶", "Madera ambarada"], ["🍮", "Caramelo"], ["🪵", "Cedro"]], "u": "https://www.parfumo.com/Perfumes/riiffs/momento", "dk": "like", "dv": "Montale Arabians Tonka"}, {"id": 21, "g": "m", "b": "Afnan", "n": "Supremacy Silver", "img": "img/21.jpg", "s": ["Spring", "Summer"], "t": "Both", "v": "Piña, manzana, abedul ahumado y almizcle. Un clásico fresco, frutal y ahumado.", "a": ["Frutal", "Fresco", "Ahumado", "Cítrico", "Amaderado"], "top": [["🍋", "Bergamota"], ["🍃", "Musgo de roble"], ["🍏", "Manzana"]], "mid": [["🍍", "Piña"], ["🌼", "Jazmín"], ["🪵", "Pachulí"]], "base": [["🪵", "Abedul"], ["✨", "Almizcle"], ["🔶", "Ámbar gris"]], "u": "https://www.parfumo.com/Perfumes/Afnan_Perfumes/Supremacy_Silver", "dk": "dupe", "dv": "Creed Aventus"}, {"id": 22, "g": "m", "b": "French Avenue", "n": "Ripple", "img": "img/22.jpg", "s": ["Spring", "Summer"], "t": "Day", "v": "Lavanda y salvia sobre maderas marinas e incienso. Acuático limpio.", "a": ["Fresco", "Sintético", "Acuático", "Amaderado", "Cítrico"], "top": [["🍋", "Bergamota"], ["🪻", "Lavanda"], ["🌿", "Salvia"]], "mid": [["🌊", "Notas acuáticas"], ["🪵", "Cedro"], ["🌊", "Notas marinas"], ["🪵", "Sándalo"]], "base": [["🔶", "Ámbar"], ["🕯️", "Incienso"], ["✨", "Almizcle"]], "u": "https://www.parfumo.com/Perfumes/french-avenue/ripple", "dk": "dupe", "dv": "YSL Y L’Elixir"}, {"id": 23, "g": "m", "b": "Bharara", "n": "Bharara King", "img": "img/23.jpg", "s": ["Spring", "Summer"], "t": "Both", "v": "Cítricos y fruta sobre vainilla y ámbar. Dulce y fresco, gusta a todos.", "a": ["Dulce", "Frutal", "Fresco", "Sintético", "Cítrico"], "top": [["🍋", "Bergamota"], ["🍋", "Limón"], ["🍊", "Naranja"]], "mid": [["🍇", "Notas frutales"]], "base": [["🔶", "Ámbar"], ["✨", "Almizcle"], ["🍦", "Vainilla"]], "u": "https://www.parfumo.com/Perfumes/bharara/king-eau-de-parfum", "dk": "dupe", "dv": "Xerjoff Erba Pura"}, {"id": 24, "g": "m", "b": "Rasasi", "n": "Hawas Elixir", "img": "img/24.jpg", "s": ["Fall", "Winter"], "t": "Night", "v": "Menta y artemisa que pasan a chocolate negro y vainilla. Gourmand fresco y dulce.", "a": ["Dulce", "Especiado", "Gourmand", "Oriental", "Cremoso"], "top": [["🌿", "Artemisa"], ["🌿", "Menta"], ["🍋", "Bergamota"]], "mid": [["🍫", "Chocolate negro"], ["🕯️", "Benjuí"], ["🪻", "Lavanda"]], "base": [["🫘", "Haba tonka"], ["🍦", "Vainilla"], ["✨", "Almizcle blanco"]], "u": "https://www.parfumo.com/Perfumes/Rasasi/hawas-elixir-elixir", "dk": "dupe", "dv": "JPG Le Male Elixir"}, {"id": 25, "g": "m", "b": "French Avenue", "n": "Atlantis Extrait", "img": "img/25.jpg", "s": ["Summer"], "t": "Day", "v": "Sandía y coco que pasan a cacao y vainilla. Frutal y dulce, de verano.", "a": ["Frutal", "Dulce", "Fresco", "Acuático", "Sintético"], "top": [["🍉", "Sandía"], ["🍊", "Naranja"]], "mid": [["🥥", "Coco"], ["🌼", "Flores blancas"]], "base": [["🍫", "Cacao"], ["🍦", "Vainilla"]], "u": "https://www.parfumo.com/Perfumes/french-avenue/atlantis", "dk": "orig", "dv": "Original: no encontré ningún perfume de diseñador equivalente"}, {"id": 26, "g": "m", "b": "Armaf", "n": "Club de Nuit Urban Man Elixir", "img": "img/26.jpg", "s": ["Spring", "Summer", "Fall"], "t": "Both", "v": "Bergamota con pimienta, ambroxan y maderas. Fresco y especiado, estilo Sauvage.", "a": ["Fresco", "Cítrico", "Sintético", "Especiado", "Frutal"], "top": [["🍋", "Bergamota"], ["🌶️", "Pimienta rosa"], ["🌼", "Jazmín"], ["🍊", "Azahar"]], "mid": [["🌿", "Resina de elemí"], ["🪻", "Lavanda"], ["🏵️", "Azafrán"], ["🌺", "Tagetes"], ["🌺", "Geranio"], ["🪵", "Vetiver"]], "base": [["🔶", "Ambroxan"], ["🔶", "Ámbar"], ["🪵", "Pachulí"], ["🪵", "Cedro"], ["🕯️", "Ládano"]], "u": "https://www.parfumo.com/Perfumes/Armaf/club-de-nuit-urban-man-elixir", "dk": "dupe", "dv": "Dior Sauvage"}, {"id": 27, "g": "m", "b": "Maison Alhambra", "n": "Salvo", "img": "img/27.jpg", "s": ["Spring", "Summer", "Fall"], "t": "Both", "v": "Bergamota, lavanda, pimienta de Sichuan y ambroxan. Fresco, especiado y azul.", "a": ["Verde", "Cítrico", "Especiado", "Amaderado", "Fougère"], "top": [["🍋", "Bergamota"]], "mid": [["🪻", "Lavanda"], ["🌰", "Nuez moscada"], ["🌶️", "Pimienta de Sichuan"], ["🌰", "Anís estrellado"]], "base": [["🔶", "Ambroxan"], ["🍦", "Vainilla"]], "u": "https://www.parfumo.com/Perfumes/maison-alhambra/salvo", "dk": "dupe", "dv": "Dior Sauvage EDP"}, {"id": 28, "g": "m", "b": "Maison Alhambra", "n": "Summit Elixir", "img": "img/28.jpg", "s": ["Spring", "Fall"], "t": "Both", "v": "Pomelo y especias sobre vetiver, cedro y ámbar. Amaderado aromático.", "a": ["Dulce", "Sintético", "Amaderado", "Especiado", "Cítrico"], "top": [["🍋", "Bergamota"], ["🍊", "Pomelo"], ["🌰", "Notas especiadas"]], "mid": [["🪻", "Lavanda"], ["🌿", "Notas aromáticas"], ["🧊", "Especias"]], "base": [["🔶", "Ámbar"], ["🪵", "Cedro"], ["✨", "Almizcle"], ["🪵", "Vetiver"]], "u": "https://www.parfumo.com/Perfumes/maison-alhambra/summit-elixir", "dk": "dupe", "dv": "Rabanne Invictus Victory Elixir"}, {"id": 29, "g": "m", "b": "Maison Alhambra", "n": "Jean Lowe Immortel", "img": "img/29.jpg", "s": ["Spring", "Summer"], "t": "Day", "v": "Jengibre y pomelo con salvia acuática y ambroxan. Limpio, ideal para la oficina.", "a": ["Cítrico", "Fresco", "Especiado", "Verde", "Acuático"], "top": [["🫚", "Jengibre"], ["🍋", "Bergamota"], ["🍊", "Pomelo"]], "mid": [["🌿", "Salvia"], ["🌊", "Notas acuáticas"], ["🌿", "Romero"], ["🌺", "Geranio"]], "base": [["🔶", "Ámbar"], ["🔶", "Ambroxan"], ["🕯️", "Ládano"]], "u": "https://www.parfumo.com/Perfumes/maison-alhambra/immortel-immortal", "dk": "dupe", "dv": "LV L’Immensité"}, {"id": 30, "g": "m", "b": "Lattafa", "n": "Atlas Canyon", "img": "img/30.jpg", "s": ["Spring", "Summer"], "t": "Day", "v": "Limón y jengibre sobre notas marinas, musgo de roble y ambroxan. Fresco y moderno.", "a": ["Cítrico", "Dulce", "Chipre", "Fresco", "Especiado"], "top": [["🍋", "Bergamota"], ["🫚", "Jengibre"], ["🍋", "Limón"]], "mid": [["🌼", "Lirio de los valles"], ["🌊", "Notas marinas"]], "base": [["🔶", "Ambroxan"], ["✨", "Almizcle"], ["🍃", "Musgo de roble"], ["🪵", "Pachulí"]], "u": "https://www.parfumo.com/Perfumes/Lattafa/atlas-canyon", "dk": "dupe", "dv": "LV Symphony"}, {"id": 31, "g": "m", "b": "Paris Corner", "n": "Mawj Appletini", "img": "img/31.jpg", "s": ["Spring", "Fall"], "t": "Night", "v": "Manzana, ron y brandy con vainilla. Un cóctel dulce y fresco.", "a": ["Frutal", "Especiado", "Fresco", "Sintético", "Dulce"], "top": [["🍋", "Bergamota"], ["🌰", "Cardamomo"], ["🍊", "Mandarina"]], "mid": [["🍏", "Manzana"], ["🥃", "Brandy"], ["🍃", "Musgo"], ["🍍", "Piña"], ["🥃", "Ron"], ["🍦", "Vainilla"]], "base": [["🔶", "Ambroxan"], ["🪵", "Cedro"]], "u": "https://www.parfumo.com/Perfumes/paris-corner/appletini", "dk": "like", "dv": "Kilian Apple Brandy on the Rocks"}, {"id": 32, "g": "m", "b": "The Dua Brand", "n": "Tea in the Rain", "img": "img/32.jpg", "s": ["Spring", "Summer"], "t": "Day", "v": "Té, miel, magnolia y hierba limón. Ligero y suave, como un jardín tras la lluvia.", "a": [], "top": [], "mid": [], "base": [["🌿", "Heno"], ["🍯", "Miel"], ["🍋", "Hierba limón"], ["🌼", "Magnolia"], ["🌹", "Rosa"], ["🍵", "Té"]], "u": "https://www.parfumo.com/Perfumes/the-dua-brand/tea-in-the-rain", "dk": "dupe", "dv": "LV Rain Tea"}, {"id": 33, "g": "m", "b": "Mykonos", "n": "Inception (+ Reimagined)", "img": "img/33.jpg", "s": ["Spring", "Summer"], "t": "Day", "v": "Cítricos y jengibre con té negro y neroli. Luminoso, elegante y fresco. Tu lista también tiene la versión nueva “Reimagined”: misma familia, las notas pueden variar.", "a": ["Cítrico", "Especiado", "Fresco", "Acuático", "Sintético"], "top": [["🍊", "Naranja"], ["🍋", "Bergamota"], ["🫚", "Jengibre"], ["🍋", "Limón"]], "mid": [["✨", "Bigaflower"], ["🍵", "Té negro"], ["🌰", "Canela"], ["🌼", "Neroli"]], "base": [["✨", "Lorenox"], ["✨", "Almizcle"], ["🪵", "Cedro"], ["🪵", "Guayaco"]], "u": "https://www.parfumo.com/Perfumes/mykonos/inception", "dk": "dupe", "dv": "LV Imagination"}, {"id": 34, "g": "m", "b": "Nusuk", "n": "Fawah Midnight", "img": "img/34.jpg", "s": ["Fall", "Winter"], "t": "Night", "v": "Miel, canela y osmanto que pasan a ámbar y vainilla. Rico, resinoso y dulce.", "a": ["Dulce", "Especiado", "Oriental", "Gourmand", "Resinoso"], "top": [["🌰", "Canela"], ["🍯", "Miel"], ["🌼", "Osmanto"]], "mid": [["🔶", "Ámbar"], ["🌰", "Davana"], ["🕯️", "Ládano"], ["🕯️", "Benjuí"]], "base": [["🪵", "Pachulí"], ["🫘", "Haba tonka"], ["🍦", "Vainilla"], ["✨", "Almizcle"]], "u": "https://www.parfumo.com/Perfumes/nusuk/fawah-midnight", "dk": "like", "dv": "PDM Oajan, Kilian Angels’ Share"}, {"id": 35, "g": "m", "b": "Maison Asrar", "n": "Regent", "img": "img/35.jpg", "s": ["Spring", "Summer"], "t": "Both", "v": "Pomelo, jengibre e iris sobre ámbar gris y maderas. Fresco, limpio y refinado.", "a": ["Cítrico", "Fresco", "Floral", "Amaderado", "Frutal"], "top": [["🍊", "Pomelo"], ["🍋", "Bergamota"], ["🫚", "Jengibre"], ["🍊", "Mandarina"]], "mid": [["🌼", "Jazmín"], ["🍊", "Azahar"], ["🪻", "Raíz de iris"]], "base": [["🔶", "Ámbar gris"], ["🪵", "Cedro"], ["✨", "Almizcle"], ["🪵", "Pachulí"], ["🪵", "Sándalo"], ["🫘", "Haba tonka"]], "u": "https://www.parfumo.com/Perfumes/maison-asrar/regent", "dk": "like", "dv": "Bvlgari Tygar"}, {"id": 36, "g": "m", "b": "Marca desconocida", "n": "Moon Whisper", "img": "", "s": [], "t": "", "v": "No lo encontré en ninguna base de datos de perfumes. Pregunta en la tienda la marca y huélelo directamente.", "a": [], "top": [], "mid": [], "base": [], "u": "", "dk": "", "dv": ""}];const AL=[{"id": "a1", "g": "d", "b": "Diesel", "n": "Only the Brave", "img": "img/a1.jpg", "s": ["Spring", "Fall", "Winter"], "t": "Both", "v": "Limón y mandarina que abren paso a violeta, cuero y ámbar. Dulce, fresco y fácil de llevar.", "c": "", "a": ["Cítrico", "Cuero", "Atalcado", "Dulce", "Amaderado"], "top": [["🍋", "Limón"], ["🍊", "Mandarina"]], "mid": [["🪻", "Violeta"], ["🪵", "Cedro"], ["🌰", "Cilantro"]], "base": [["🔶", "Ámbar"], ["🧥", "Cuero"], ["🕯️", "Benjuí"]], "u": "https://www.fragrantica.com/perfume/Diesel/Only-The-Brave-5532.html", "dupes": [{"n": "Sin dupe árabe", "q": "", "w": "No encontré ninguno reconocido."}], "orig": "", "ref": ""}, {"id": "a2", "g": "d", "b": "Versace", "n": "Eros Flame (EDP)", "img": "img/a2.jpg", "s": ["Fall", "Winter", "Spring"], "t": "Night", "v": "Cítricos y pimienta negra sobre rosa, vainilla y tonka. Especiado, dulce y cálido, ideal para salir de noche.", "c": "", "a": ["Cítrico", "Especiado", "Dulce", "Amaderado"], "top": [["🍊", "Mandarina"], ["🌶️", "Pimienta negra"], ["🍋", "Limón"], ["🍊", "Chinotto"], ["🌿", "Romero"]], "mid": [["🌶️", "Pimienta"], ["🌹", "Rosa"], ["🌺", "Geranio"]], "base": [["🪵", "Cedro"], ["🍦", "Vainilla"], ["🪵", "Sándalo"], ["🫘", "Haba tonka"], ["🪵", "Pachulí"], ["🍃", "Musgo de roble"]], "u": "https://www.fragrantica.com/perfume/Versace/Eros-Flame-52180.html", "dupes": [{"ref": "b1", "n": "Maison Alhambra Versencia Rouge", "q": "Cercano", "w": "La opción habitual para Flame: muy parecido, algo más suave."}, {"ref": "b2", "n": "Armaf Fade Denim", "q": "", "w": ""}], "orig": "", "ref": ""}, {"id": "a3", "g": "d", "b": "Versace", "n": "Man Eau Fraîche (EDT)", "img": "img/a3.jpg", "s": ["Summer", "Spring"], "t": "Day", "v": "Limón y carambola sobre cedro, estragón y salvia. Cítrico amaderado, ligero y soleado para el verano.", "c": "", "a": ["Cítrico", "Fresco", "Acuático", "Amaderado"], "top": [["🍋", "Limón"], ["🍋", "Bergamota"], ["🍇", "Carambola"], ["🌰", "Cardamomo"], ["🪵", "Palo de rosa"]], "mid": [["🪵", "Cedro"], ["🌿", "Estragón"], ["🌿", "Salvia"], ["🌶️", "Pimienta"]], "base": [["✨", "Almizcle"], ["🪵", "Notas amaderadas"], ["🏵️", "Azafrán"], ["🔶", "Ámbar"], ["🪵", "Sicomoro"]], "u": "https://www.fragrantica.com/perfume/Versace/Versace-Man-Eau-Fraiche-644.html", "dupes": [{"ref": "b3", "n": "Armaf Aura Fresh", "q": "Cercano", "w": "El clon más citado. Misma idea, final algo distinto."}], "orig": "", "ref": ""}, {"id": "a4", "g": "d", "b": "Versace", "n": "Pour Homme", "img": "img/a4.jpg", "s": ["Spring", "Summer"], "t": "Day", "v": "Limón, neroli y bergamota sobre almizcle limpio y tonka. Limpio, cítrico y perfecto para la oficina.", "c": "", "a": ["Cítrico", "Fresco", "Aromático", "Floral"], "top": [["🍋", "Limón"], ["🍋", "Bergamota"], ["🌼", "Neroli"], ["🌹", "Rosa"]], "mid": [["🌼", "Jacinto"], ["🪵", "Cedro"], ["🌿", "Salvia esclarea"], ["🌺", "Geranio"]], "base": [["✨", "Almizcle"], ["🫘", "Haba tonka"], ["🔶", "Ámbar"]], "u": "https://www.fragrantica.com/perfume/Versace/Versace-Pour-Homme-2318.html", "dupes": [{"ref": "b4", "n": "Maison Alhambra Alpine Homme Sport", "q": "Parecido", "w": "Mismo aire cítrico y limpio, sin ser copia exacta."}], "orig": "", "ref": ""}, {"id": "a5", "g": "d", "b": "Kenzo", "n": "Homme (EDT)", "img": "img/a5.jpg", "s": ["Spring", "Summer"], "t": "Day", "v": "Amaderado acuático: notas marinas y cítricos sobre vetiver y cedro. Un perfume azul moderno para el día a día.", "c": "", "a": ["Fresco", "Acuático", "Amaderado", "Cítrico"], "top": [], "mid": [], "base": [["🍋", "Bergamota"], ["🌊", "Notas marinas"], ["🪵", "Cedro"], ["🪵", "Vetiver"]], "u": "https://www.fragrantica.com/perfume/Kenzo/Kenzo-Homme-Eau-de-Toilette-71687.html", "dupes": [{"ref": "b6", "n": "Lattafa Wajood", "q": "", "w": ""}], "orig": "", "ref": ""}, {"id": "a6", "g": "d", "b": "Emporio Armani", "n": "Stronger With You", "img": "img/a6.jpg", "s": ["Fall", "Winter"], "t": "Both", "v": "Cardamomo, pimienta rosa y salvia sobre castaña confitada y vainilla. Dulce, cálido y acogedor.", "c": "", "a": ["Dulce", "Especiado", "Aromático", "Gourmand"], "top": [["🌰", "Cardamomo"], ["🌶️", "Pimienta rosa"], ["🪻", "Hoja de violeta"]], "mid": [["🌿", "Salvia"]], "base": [["🌰", "Castaña"], ["🍦", "Vainilla"], ["🪵", "Notas amaderadas"]], "u": "https://www.fragrantica.com/perfume/Giorgio-Armani/Emporio-Armani-Stronger-With-You-45258.html", "dupes": [{"ref": "b7", "n": "Armaf Odyssey Homme White Edition", "q": "Cercano", "w": "Muy parecido al EDT original."}, {"ref": "b8", "n": "Maison Alhambra Your Touch Intense", "q": "Cercano", "w": "Más cercano a la versión Intensely, más intensa."}, {"ref": "b9", "n": "Lattafa Khamrah", "q": "Parecido", "w": "Mismo rollo dulce, licoroso y con canela."}], "orig": "", "ref": ""}, {"id": "a7", "g": "d", "b": "Jean Paul Gaultier", "n": "Le Male Le Parfum", "img": "img/a7.jpg", "s": ["Fall", "Winter"], "t": "Night", "v": "Cardamomo, lavanda e iris sobre vainilla. Atalcado, cremoso y seductor.", "c": "", "a": ["Atalcado", "Dulce", "Aromático", "Cremoso"], "top": [["🌰", "Cardamomo"]], "mid": [["🪻", "Lavanda"], ["🪻", "Iris"]], "base": [["🍦", "Vainilla"], ["🪵", "Notas amaderadas"]], "u": "https://www.fragrantica.com/perfume/Jean-Paul-Gaultier/Le-Male-Le-Parfum-61856.html", "dupes": [{"ref": "b10", "n": "Maison Alhambra Glacier Le Noir", "q": "Cercano", "w": "El dupe más recomendado. El fondo es lo más parecido."}], "orig": "", "ref": ""}, {"id": "a8", "g": "d", "b": "Giorgio Armani", "n": "Acqua di Giò Profondo", "img": "img/a8.jpg", "s": ["Summer", "Spring"], "t": "Day", "v": "Notas marinas, bergamota y mandarina verde sobre romero, lavanda y almizcle mineral. Fresco, profundo y acuático.", "c": "", "a": ["Acuático", "Fresco", "Cítrico", "Aromático"], "top": [["🌊", "Notas marinas"], ["🍋", "Bergamota"], ["🍊", "Mandarina verde"]], "mid": [["🌿", "Romero"], ["🪻", "Lavanda"], ["🪵", "Ciprés"], ["🌿", "Almáciga"]], "base": [["🪨", "Notas minerales"], ["✨", "Almizcle"], ["🪵", "Pachulí"], ["🔶", "Ámbar"]], "u": "https://www.fragrantica.com/perfume/Giorgio-Armani/Acqua-di-Gio-Profondo-Parfum-90451.html", "dupes": [{"ref": "b11", "n": "Maison Alhambra Jorge di Profondo", "q": "Cercano", "w": "El mejor valorado por la comunidad."}, {"ref": "b12", "n": "Arabiyat Prestige Raees", "q": "Cercano", "w": "Algunos dicen que es casi idéntico."}, {"ref": "a11", "n": "Afnan 9am Dive", "q": "Parecido", "w": "También está en tu lista."}, {"ref": "b13", "n": "Lattafa Liam Blue Shine", "q": "", "w": ""}, {"ref": "b14", "n": "Armaf Tres Nuit Lyric", "q": "", "w": ""}, {"ref": "b5", "n": "Rayhaan Ocean Rush", "q": "", "w": "Sus notas son casi las mismas que Profondo."}], "orig": "", "ref": ""}, {"id": "a9", "g": "d", "b": "Moschino", "n": "Toy Boy", "img": "img/a9.jpg", "s": ["Fall", "Winter"], "t": "Night", "v": "Pera y pimienta rosa sobre rosa, clavo, nuez moscada y ámbar. Especiado, floral y amaderado.", "c": "", "a": ["Especiado", "Amaderado", "Floral", "Frutal"], "top": [["🍐", "Pera"], ["🌶️", "Pimienta rosa"], ["🍋", "Bergamota"]], "mid": [["🌹", "Rosa"], ["🌰", "Clavo"], ["🌰", "Nuez moscada"]], "base": [["🔶", "Ámbar"], ["🪵", "Vetiver"], ["🪵", "Madera de cachemira"]], "u": "https://www.fragrantica.com/perfume/Moschino/Toy-Boy-55858.html", "dupes": [{"ref": "b15", "n": "Emper Chic Boy Eau de Parfum", "q": "", "w": ""}], "orig": "", "ref": ""}, {"id": "a10", "g": "a", "b": "Armaf", "n": "Odyssey Limoni (EDP)", "img": "img/a10.jpg", "s": ["Summer", "Spring"], "t": "Day", "v": "Limón, naranja y bergamota sobre jengibre, notas marinas y té. Brillante y jugoso, como una limonada.", "c": "", "a": ["Cítrico", "Fresco", "Dulce", "Acuático"], "top": [["🍋", "Limón"], ["🍋", "Bergamota"], ["🍊", "Mandarina"], ["🍊", "Naranja dulce"]], "mid": [["🫚", "Jengibre"], ["🍊", "Azahar"], ["🌊", "Notas marinas"]], "base": [["🍵", "Té"], ["🔶", "Ámbar"], ["✨", "Almizcle"]], "u": "https://www.fragrantica.com/perfume/Armaf/Odyssey-Limoni-Fresh-98695.html", "dupes": [], "orig": "Original: no copia a ningún perfume de diseñador. A algunos les recuerda a LV Afternoon Swim.", "ref": ""}, {"id": "a11", "g": "a", "b": "Afnan", "n": "9am Dive", "img": "img/a11.jpg", "s": ["Summer", "Spring"], "t": "Day", "v": "Limón, menta y grosella negra sobre manzana, incienso y maderas. Fresco, azul y acuático.", "c": "", "a": ["Fresco", "Cítrico", "Acuático", "Frutal"], "top": [["🍋", "Limón"], ["🌿", "Menta"], ["🫐", "Grosella negra"], ["🌶️", "Pimienta rosa"]], "mid": [["🍏", "Manzana"], ["🪵", "Cedro"], ["🕯️", "Incienso"]], "base": [["🫚", "Jengibre"], ["🪵", "Sándalo"], ["🪵", "Pachulí"], ["🌼", "Jazmín"]], "u": "https://www.fragrantica.com/perfume/Afnan/9am-Dive-78611.html", "dupes": [], "orig": "Original: Afnan no indica inspiración. Se compara con Bleu de Chanel y Acqua di Giò Profondo.", "ref": "a8"}, {"id": "a12", "g": "a", "b": "Ajmal", "n": "Evoke Gold (para él)", "img": "img/a12.jpg", "s": ["Spring", "Fall"], "t": "Day", "v": "Neroli y pimienta sobre iris, ámbar y geranio. Limpio, atalcado y jabonoso.", "c": "", "a": ["Atalcado", "Floral", "Amaderado", "Aromático"], "top": [["🌼", "Neroli"], ["🌶️", "Pimienta"]], "mid": [["🪻", "Raíz de iris"], ["🔶", "Ámbar"], ["🌺", "Geranio"]], "base": [["🪵", "Cedro"], ["🪵", "Pachulí"]], "u": "https://www.fragrantica.com/perfume/Ajmal/Evoke-Gold-For-Him-51252.html", "dupes": [], "orig": "Dupe de Prada L’Homme", "ref": ""}, {"id": "a13", "g": "a", "b": "Afnan", "n": "Turathi Blue (EDP)", "img": "img/13.jpg", "s": ["Summer", "Spring"], "t": "Day", "v": "Mandarina y bergamota sobre maderas ambaradas. Cítrico fresco para el día a día.", "c": "", "a": ["Cítrico", "Fresco", "Frutal", "Amaderado", "Acuático"], "top": [["🍊", "Mandarina"], ["🍋", "Bergamota"]], "mid": [["🔶", "Ámbar"], ["🪵", "Notas amaderadas"]], "base": [["✨", "Almizcle"], ["🧊", "Especias"], ["🪵", "Pachulí"]], "u": "https://www.parfumo.com/Perfumes/Afnan_Perfumes/turathi-blue", "dupes": [], "orig": "Dupe de Bvlgari Tygar", "ref": ""}, {"id": "b1", "g": "a", "b": "Maison Alhambra", "n": "Versencia Rouge", "img": "img/b1.jpg", "s": ["Fall", "Winter", "Spring"], "t": "Night", "v": "Cítricos, pimienta y romero sobre rosa, vainilla y tonka. Especiado, dulce y cálido.", "a": ["Cítrico", "Especiado", "Dulce", "Amaderado"], "top": [["🍊", "Mandarina"], ["🍋", "Limón"], ["🌶️", "Pimienta"], ["🍊", "Chinotto"], ["🌿", "Romero"]], "mid": [["🌹", "Rosa"]], "base": [["🍦", "Vainilla"], ["🪵", "Sándalo"], ["🫘", "Haba tonka"], ["🪵", "Pachulí"], ["🍃", "Musgo de roble"], ["🪵", "Cedro"]], "u": "https://www.fragrantica.com/perfume/Maison-Alhambra/Versencia-Rouge-133188.html", "dupes": [], "orig": "Dupe de Versace Eros Flame", "ref": "a2"}, {"id": "b2", "g": "a", "b": "Armaf", "n": "Fade Denim Edit", "img": "img/b2.jpg", "s": ["Spring", "Summer", "Fall"], "t": "Both", "v": "Mandarina, bergamota y manzana verde sobre vainilla, cedro y ámbar. Dulce y fresco.", "a": ["Fresco", "Cítrico", "Dulce", "Especiado"], "top": [["🍊", "Mandarina"], ["🍋", "Bergamota"]], "mid": [["🍏", "Manzana verde"], ["🌺", "Geranio"], ["🍃", "Musgo de roble"]], "base": [["🍦", "Vainilla"], ["🪵", "Cedro"], ["🔶", "Ámbar"]], "u": "https://www.fragrantica.com/perfume/Armaf/Fade-Denim-Edit-94312.html", "dupes": [], "orig": "Dupe de Versace Eros Flame (las reseñas lo ven más cerca de Eros EDT)", "ref": "a2"}, {"id": "b3", "g": "a", "b": "Armaf", "n": "Aura Fresh", "img": "img/b3.jpg", "s": ["Summer", "Spring"], "t": "Day", "v": "Carambola, limón y cardamomo sobre salvia, pimienta y maderas. Fresco y un poco especiado.", "a": ["Cítrico", "Fresco", "Aromático", "Amaderado"], "top": [["🍇", "Carambola"], ["🍋", "Limón"], ["🍋", "Bergamota"], ["🌰", "Cardamomo"]], "mid": [["🌿", "Salvia"], ["🌶️", "Pimienta"]], "base": [["🪵", "Notas amaderadas"], ["✨", "Almizcle"], ["🪵", "Cedro"], ["🔶", "Ámbar"], ["🏵️", "Azafrán"]], "u": "https://www.fragrantica.com/perfume/Armaf/Aura-Fresh-84603.html", "dupes": [], "orig": "Dupe de Versace Man Eau Fraîche", "ref": "a3"}, {"id": "b4", "g": "a", "b": "Maison Alhambra", "n": "Alpine Homme Sport", "img": "img/b4.jpg", "s": ["Spring", "Summer"], "t": "Day", "v": "Mandarina, menta y salvia sobre cedro, tonka y almizcle. Limpio y deportivo.", "a": ["Cítrico", "Aromático", "Fresco", "Amaderado"], "top": [["🍊", "Mandarina"], ["🌿", "Menta"], ["🪵", "Ciprés"], ["🌿", "Salvia"]], "mid": [["🌶️", "Pimienta"], ["🪵", "Cedro"]], "base": [["🫘", "Haba tonka"], ["✨", "Almizcle"], ["🪵", "Sándalo"]], "u": "https://www.fragrantica.com/perfume/Maison-Alhambra/Alpine-Homme-Sport-83311.html", "dupes": [], "orig": "Dupe de Chanel Allure Homme Sport, parecido a Versace Pour Homme", "ref": "a4"}, {"id": "b6", "g": "a", "b": "Lattafa", "n": "Wajood", "img": "img/b6.jpg", "s": ["Fall", "Spring"], "t": "Both", "v": "Notas marinas y pimienta rosa sobre vetiver, pachulí y sándalo. Acuático, pero oscuro y amaderado.", "a": ["Acuático", "Aromático", "Amaderado"], "top": [["🌊", "Notas marinas"], ["🌶️", "Pimienta rosa"]], "mid": [["🪵", "Vetiver"], ["🪵", "Pachulí"]], "base": [["🪵", "Sándalo"], ["🔶", "Ámbar"]], "u": "https://www.fragrantica.com/perfume/Lattafa-Perfumes/Wajood-80467.html", "dupes": [], "orig": "Dupe de Kenzo Homme", "ref": "a5"}, {"id": "b7", "g": "a", "b": "Armaf", "n": "Odyssey Homme White Edition", "img": "img/b7.jpg", "s": ["Fall", "Winter", "Spring"], "t": "Both", "v": "Menta, pimienta rosa y cardamomo sobre piña, vainilla y maderas. Dulce y fresco a la vez.", "a": ["Dulce", "Especiado", "Aromático", "Fresco"], "top": [["🌰", "Cardamomo"], ["🌶️", "Pimienta rosa"], ["🌿", "Menta"]], "mid": [["🌿", "Salvia"], ["🌊", "Notas acuáticas"], ["🍍", "Piña"]], "base": [["🍦", "Vainilla"], ["🔶", "Madera ambarada"], ["🪵", "Cedro"]], "u": "https://www.fragrantica.com/perfume/Armaf/Odyssey-Homme-White-Edition-64466.html", "dupes": [], "orig": "Dupe de Stronger With You", "ref": "a6"}, {"id": "b8", "g": "a", "b": "Maison Alhambra", "n": "Your Touch Intense", "img": "img/b8.jpg", "s": ["Fall", "Winter"], "t": "Night", "v": "Pimienta rosa y enebro sobre toffee, canela y lavanda; fondo de vainilla, tonka y ante. Dulce y potente.", "a": ["Dulce", "Especiado", "Gourmand", "Ambarado"], "top": [["🌶️", "Pimienta rosa"], ["🪻", "Violeta"], ["🫐", "Enebro"]], "mid": [["🍮", "Toffee"], ["🌰", "Canela"], ["🪻", "Lavanda"], ["🌿", "Salvia esclarea"]], "base": [["🍦", "Vainilla"], ["🫘", "Haba tonka"], ["🔶", "Ámbar"], ["🧥", "Ante"]], "u": "https://www.fragrantica.com/perfume/Maison-Alhambra/Your-Touch-Intense-120258.html", "dupes": [], "orig": "Dupe de Stronger With You Intensely", "ref": "a6"}, {"id": "b9", "g": "a", "b": "Lattafa", "n": "Khamrah", "img": "img/b9.jpg", "s": ["Fall", "Winter"], "t": "Night", "v": "Canela y nuez moscada sobre dátiles, praliné y vainilla. Licoroso, dulce y muy cálido.", "a": ["Dulce", "Especiado", "Gourmand", "Ambarado"], "top": [["🌰", "Canela"], ["🌰", "Nuez moscada"], ["🍋", "Bergamota"]], "mid": [["🌴", "Dátiles"], ["🍮", "Praliné"], ["🌼", "Nardo"], ["✨", "Mahonial"]], "base": [["🍦", "Vainilla"], ["🫘", "Haba tonka"], ["🔶", "Madera ambarada"], ["🕯️", "Mirra"], ["🕯️", "Benjuí"], ["🪵", "Akigalawood"]], "u": "https://www.fragrantica.com/perfume/Lattafa-Perfumes/Khamrah-75805.html", "dupes": [], "orig": "Dupe de Kilian Angels’ Share, parecido a Stronger With You Intensely", "ref": "a6"}, {"id": "b10", "g": "a", "b": "Maison Alhambra", "n": "Glacier Le Noir", "img": "img/b10.jpg", "s": ["Fall", "Winter"], "t": "Night", "v": "Cardamomo, lavanda e iris sobre vainilla. Atalcado y cremoso.", "a": ["Atalcado", "Dulce", "Aromático", "Cremoso"], "top": [], "mid": [], "base": [["🌰", "Cardamomo"], ["🪻", "Lavanda"], ["🪻", "Iris"], ["🍦", "Vainilla"]], "u": "https://www.fragrantica.com/perfume/Maison-Alhambra/Glacier-Le-Noir-93646.html", "dupes": [], "orig": "Dupe de JPG Le Male Le Parfum", "ref": "a7"}, {"id": "b11", "g": "a", "b": "Maison Alhambra", "n": "Jorge di Profondo", "img": "img/b11.jpg", "s": ["Summer", "Spring"], "t": "Day", "v": "Notas marinas, bergamota y mandarina verde sobre romero, lavanda y almizcle mineral. Acuático y profundo.", "a": ["Acuático", "Aromático", "Fresco", "Cítrico"], "top": [["🌊", "Notas marinas"], ["🍋", "Bergamota"], ["🍊", "Mandarina verde"]], "mid": [["🌿", "Romero"], ["🪻", "Lavanda"], ["🪵", "Ciprés"], ["🌿", "Almáciga"]], "base": [["🪨", "Notas minerales"], ["✨", "Almizcle"], ["🪵", "Pachulí"], ["🔶", "Ámbar"]], "u": "https://www.fragrantica.com/perfume/Maison-Alhambra/Jorge-di-Profondo-93815.html", "dupes": [], "orig": "Dupe de Acqua di Giò Profondo", "ref": "a8"}, {"id": "b12", "g": "a", "b": "Arabiyat Prestige", "n": "Raees", "img": "img/b12.jpg", "s": ["Summer", "Spring"], "t": "Day", "v": "Romero, bergamota y mandarina sobre notas marinas, manzana y geranio. Fresco y acuático.", "a": ["Acuático", "Aromático", "Fresco", "Cítrico"], "top": [["🌿", "Romero"], ["🍋", "Bergamota"], ["🍊", "Mandarina"], ["🪵", "Ciprés"]], "mid": [["🌊", "Notas marinas"], ["🍏", "Manzana"], ["🌺", "Geranio"]], "base": [["🪵", "Pachulí"], ["✨", "Almizcle"]], "u": "https://www.fragrantica.com/perfume/Arabiyat-Prestige/Raees-115539.html", "dupes": [], "orig": "Dupe de Acqua di Giò Profondo", "ref": "a8"}, {"id": "b13", "g": "a", "b": "Lattafa", "n": "Liam Blue Shine", "img": "img/b13.jpg", "s": ["Summer", "Spring"], "t": "Day", "v": "Bergamota, romero y pimienta sobre notas marinas y violeta. Fresco y algo especiado.", "a": ["Fresco", "Especiado", "Acuático", "Aromático"], "top": [["🍋", "Bergamota"], ["🌿", "Romero"], ["🌶️", "Pimienta"]], "mid": [["🌊", "Notas marinas"], ["🪻", "Violeta"]], "base": [["✨", "Almizcle"], ["🔶", "Ámbar"], ["🪵", "Pachulí"]], "u": "https://www.fragrantica.com/perfume/Lattafa-Perfumes/Liam-Blue-Shine-85096.html", "dupes": [], "orig": "Dupe de Acqua di Giò Profondo", "ref": "a8"}, {"id": "b14", "g": "a", "b": "Armaf", "n": "Tres Nuit Lyric", "img": "img/b14.jpg", "s": ["Summer", "Spring"], "t": "Day", "v": "Notas acuáticas, mandarina y bergamota sobre romero, lavanda y ciprés. Acuático y limpio.", "a": ["Acuático", "Fresco", "Aromático", "Cítrico"], "top": [["🌊", "Notas marinas"], ["🍊", "Mandarina"], ["🍋", "Bergamota"]], "mid": [["🌿", "Romero"], ["🪻", "Lavanda"], ["🪵", "Ciprés"]], "base": [["✨", "Almizcle"], ["🪵", "Pachulí"], ["🔶", "Ámbar"]], "u": "https://www.fragrantica.com/perfume/Armaf/Tres-Nuit-Lyric-70100.html", "dupes": [], "orig": "Dupe de Acqua di Giò Profondo", "ref": "a8"}, {"id": "b5", "g": "a", "b": "Rayhaan", "n": "Ocean Rush", "img": "img/b5.jpg", "s": ["Summer", "Spring"], "t": "Day", "v": "Notas marinas, bergamota y mandarina sobre lavanda, romero y ámbar. Acuático y fresco.", "a": ["Acuático", "Fresco", "Aromático", "Cítrico"], "top": [["🌊", "Notas marinas"], ["🍋", "Bergamota"], ["🍊", "Mandarina"]], "mid": [["🪻", "Lavanda"], ["🪵", "Ciprés"], ["🌿", "Romero"]], "base": [["🔶", "Ámbar"], ["✨", "Almizcle"], ["🪵", "Pachulí"]], "u": "https://www.fragrantica.com/perfume/Rayhaan/Ocean-Rush-107857.html", "dupes": [], "orig": "Dupe de Acqua di Giò Profondo", "ref": "a8"}, {"id": "b15", "g": "a", "b": "Emper", "n": "Chic Boy (EDP)", "img": "img/b15.jpg", "s": ["Fall", "Winter"], "t": "Night", "v": "Pimienta rosa, pera y nuez moscada sobre rosa, clavo y magnolia; fondo de vetiver y ámbar. Especiado y floral.", "a": ["Especiado", "Amaderado", "Floral", "Frutal"], "top": [["🌶️", "Pimienta rosa"], ["🍐", "Pera"], ["🌰", "Nuez moscada"], ["🌿", "Elemi"], ["🍋", "Bergamota"]], "mid": [["🌹", "Rosa"], ["🌰", "Clavo"], ["🌼", "Magnolia"], ["🌼", "Flor de lino"]], "base": [["🪵", "Madera de cachemira"], ["🪵", "Vetiver"], ["🪵", "Sándalo"], ["🔶", "Ámbar"]], "u": "https://tripletraders.com/products/chic-boy-eau-de-parfum-spray-by-emper-100ml-3-4oz", "dupes": [], "orig": "Dupe de Moschino Toy Boy", "ref": "a9"}];
+const RT=[[1,'🤮','Horrible'],[2,'🤢','No convence'],[3,'😐','Zafable'],[4,'😊','Me gusta'],[5,'😍','Me encanta']];
+const T={
+ mine:{title:'Lista para el showroom',doc:'Lista para el showroom',seg:[['all','Todos'],['f','Mujer'],['m','Hombre']],secs:[['f','Para ella'],['m','Para él']],
+  sea:{Summer:'Verano',Spring:'Primavera',Fall:'Otoño',Winter:'Invierno',Day:'Día',Night:'Noche',Both:'Día y noche'},ng:['Salida','Corazón','Fondo','Notas'],
+  q:'Buscar nombre, marca, nota o diseñador',more:'Más info',untried:'Sin probar',sort:['Orden de lista','Mejor valorados'],empty:'Nada coincide con estos filtros.',dupes:'Dupes árabes',
+  kind:{dupe:'Dupe de',like:'Huele parecido a'},
+  sub:(n,r)=>`${n} perfumes · ${r} valorados. Toca una cara para valorar cada uno al olerlo. Las valoraciones se guardan en este dispositivo.`,
+  foot:'Notas y fotos de Parfumo y Fragrantica. “Dupe de” y “Huele parecido a” vienen de las comparaciones y reseñas de la comunidad de Parfumo: son opiniones, no análisis. Estación, día/noche y descripciones son mi lectura de las notas.'},
+ alejo:{title:'Elecciones de Alejo',doc:'Elecciones de Alejo',seg:[['all','Todos'],['d','Diseñador'],['a','Árabe']],secs:[['d','Diseñador'],['a','Árabe']],
+  sea:{Summer:'Verano',Spring:'Primavera',Fall:'Otoño',Winter:'Invierno',Day:'Día',Night:'Noche',Both:'Día y noche'},ng:['Salida','Corazón','Fondo','Notas'],
+  q:'Buscar nombre, marca o nota',more:'Más info',untried:'Sin probar',sort:['Orden de lista','Mejor valorados'],empty:'Nada coincide con estos filtros.',dupes:'Dupes árabes (toca para verlo)',
+  kind:{},
+  sub:(n,r)=>`${n} perfumes · ${r} valorados. Toca una cara para valorar cada uno al olerlo. Las valoraciones se guardan en este dispositivo.`,
+  foot:'Notas y fotos de Parfumo y Fragrantica. Los dupes vienen de reseñas y guías de la comunidad: son opiniones, no análisis. “Cercano” = casi una copia; “Parecido” = el mismo estilo. Estación, día/noche y descripciones son mi lectura de las notas.'}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let st={};try{st=JSON.parse(localStorage.getItem('pf-marks')||'{}')}catch(e){}
+for(const k in st){const m=st[k];if(m&&m.l&&!m.r)m.r=4;}
+const save=()=>{try{localStorage.setItem('pf-marks',JSON.stringify(st))}catch(e){}};
+const on=new Set();let g='all',sortBy=0;let view=location.hash==='#alejo'?'alejo':'mine';
+const $=id=>document.getElementById(id);
+const gseg=$('gseg'),chips=$('chips'),sortEl=$('sort');
+const rOf=id=>(st[id]&&st[id].r)||0;
+function setView(v){
+  view=v;g='all';on.clear();const L=T[v];
+  
+  gseg.innerHTML=L.seg.map(([k,l],i)=>`<button data-g="${k}" aria-pressed="${i===0}">${l}</button>`).join('');
+  sortEl.innerHTML=L.sort.map((l,i)=>`<button data-s="${i}" aria-pressed="${i===sortBy}">${l}</button>`).join('');
+  chips.innerHTML=['Summer','Winter','Spring','Fall','Day','Night'].map(k=>`<button class="f" data-f="${k}" aria-pressed="false"><i class="dot ${k}"></i>${L.sea[k]}</button>`).join('')
+   +RT.map(([n,e,l])=>`<button class="f e" data-f="r${n}" aria-pressed="false" title="${l}" aria-label="${l}">${e}</button>`).join('')
+   +`<button class="f" data-f="todo" aria-pressed="false">${L.untried}</button>`;
+  $('legend').innerHTML=['Summer','Spring','Fall','Winter','Day','Night'].map(k=>`<span><i class="dot ${k}"></i>${L.sea[k]}</span>`).join('')+RT.map(([n,e,l])=>`<span>${e} ${l}</span>`).join('');
+  $('q').placeholder=L.q;$('foot').textContent=L.foot;$('ttl').textContent=L.title;document.title=L.doc;
+  for(const a of document.querySelectorAll('.tabs a')){if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
+  render()}
+function notesHtml(p,L){
+  const groups=p.top.length?[[L.ng[0],p.top],[L.ng[1],p.mid],[L.ng[2],p.base]]:(p.base.length?[[L.ng[3],p.base]]:[]);
+  return groups.filter(([,v])=>v.length).map(([k,v])=>`<div class="ng"><b>${k}</b><div>${v.map(([e,n])=>`<span class="nt"><i aria-hidden="true">${e}</i>${esc(n)}</span>`).join('')}</div></div>`).join('')}
+function card(p){
+  const L=T[view],r=rOf(p.id);
+  const tag=p.s.length?`<div class="tags">${p.s.map(s=>`<span><i class="dot ${s}"></i>${L.sea[s]}</span>`).join('')}<span><i class="dot ${p.t}"></i>${L.sea[p.t]}</span></div>`:'';
+  let cmp='';
+  if(p.dk==='orig')cmp=`<p class="cmp"><span>${esc(p.dv)}</span></p>`;
+  else if(p.dk)cmp=`<p class="cmp"><span>${L.kind[p.dk]}</span> ${esc(p.dv)}</p>`;
+  if(p.orig)cmp=`<p class="cmp">${p.ref?`<a class="go" href="#alejo" data-goto="${esc(p.ref)}">${esc(p.orig)}</a>`:esc(p.orig)}</p>`;
+  const du=p.dupes&&p.dupes.length?`<div class="dupes"><b>${L.dupes}</b><ul>${p.dupes.map(d=>`<li>${d.ref?`<a class="go" href="#alejo" data-goto="${esc(d.ref)}">${esc(d.n)}</a>`:esc(d.n)}${d.q?`<span class="${esc(d.q)}">${esc(d.q)}</span>`:''}${d.w?`<small>${esc(d.w)}</small>`:''}</li>`).join('')}</ul></div>`:'';
+  const cur=RT.find(x=>x[0]===r);
+  return `<article class="card" id="p-${esc(p.id)}">
+  <div class="well${p.img?'':' none'}">${p.img?`<img src="${esc(p.img)}" alt="${esc(p.n)}" loading="lazy">`:'?'}</div>
+  <div>
+   <div class="brand">${esc(p.b)}</div>
+   <div class="name">${esc(p.n)}</div>
+   ${tag}
+   <p class="v">${esc(p.v)}</p>
+   ${cmp}
+   ${p.a.length?`<div class="acc">${p.a.map(a=>`<span>${esc(a)}</span>`).join('')}</div>`:''}
+   ${notesHtml(p,L)}
+   ${du}
+  </div>
+  <div class="act"><div class="rate" role="group">${RT.map(([n,e,l])=>`<button data-id="${esc(p.id)}" data-r="${n}" aria-pressed="${r===n}" title="${l}" aria-label="${l}">${e}</button>`).join('')}</div>${cur?`<span class="rl">${cur[2]}</span>`:''}${p.u?`<a href="${esc(p.u)}" target="_blank" rel="noopener">${L.more}</a>`:''}</div>
+  </article>`}
+function match(p,q){
+  if(g!=='all'&&p.g!==g)return false;
+  const r=rOf(p.id);const rs=[...on].filter(f=>f[0]==='r'&&f.length===2).map(f=>+f[1]);
+  if(rs.length||on.has('todo')){if(!((rs.includes(r))||(on.has('todo')&&!r)))return false}
+  for(const f of on){
+    if(f==='todo'||/^r\d$/.test(f))continue;
+    if(f==='Day'||f==='Night'){if(p.t!==f&&p.t!=='Both')return false}
+    else if(!p.s.includes(f))return false}
+  if(q){const h=[p.n,p.b,p.v,p.dv||'',p.orig||'',...(p.dupes||[]).map(d=>d.n),...p.a,...[...p.top,...p.mid,...p.base].map(x=>x[1])].join(' ').toLowerCase();if(!q.split(/\s+/).every(w=>h.includes(w)))return false}
+  return true}
+function render(){
+  const L=T[view],src=view==='alejo'?AL:D,q=$('q').value.trim().toLowerCase();
+  const out=L.secs.map(([k,l])=>{let X=src.filter(p=>p.g===k&&match(p,q));if(sortBy)X=X.slice().sort((a,b)=>rOf(b.id)-rOf(a.id));return X.length?`<h2>${l}<span>${X.length}</span></h2><div class="grid">${X.map(card).join('')}</div>`:''}).join('');
+  $('out').innerHTML=out||`<p class="empty">${L.empty}</p>`;
+  const rated=src.filter(p=>rOf(p.id));
+  const tally=RT.slice().reverse().map(([n,e])=>[e,rated.filter(p=>rOf(p.id)===n).length]).filter(x=>x[1]).map(([e,c])=>`${e} ${c}`).join('  ');
+  $('sub').textContent=L.sub(src.length,rated.length)+(tally?'  '+tally:'')}
+addEventListener('hashchange',()=>setView(location.hash==='#alejo'?'alejo':'mine'));
+document.querySelector('.tabs').addEventListener('click',e=>{const a=e.target.closest('a[data-v]');if(!a)return;e.preventDefault();if(a.dataset.v!==view){setView(a.dataset.v);try{history.replaceState(null,'','#'+a.dataset.v)}catch(_){}}scrollTo(0,0)});
+gseg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;g=b.dataset.g;for(const x of gseg.querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);render()});
+sortEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sortBy=+b.dataset.s;for(const x of sortEl.querySelectorAll('button'))x.setAttribute('aria-pressed',x===b);render()});
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.f;on.has(k)?on.delete(k):on.add(k);b.setAttribute('aria-pressed',on.has(k));render()});
+$('q').addEventListener('input',render);
+function goTo(id){if(view!=='alejo')setView('alejo');g='all';on.clear();$('q').value='';for(const x of gseg.querySelectorAll('button'))x.setAttribute('aria-pressed',x.dataset.g==='all');for(const x of chips.querySelectorAll('button'))x.setAttribute('aria-pressed','false');render();
+  const el=$('p-'+id);if(!el)return;const off=document.querySelector('.bar').offsetHeight+12;scrollTo({top:el.getBoundingClientRect().top+scrollY-off,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600)}
+$('out').addEventListener('click',e=>{const a=e.target.closest('.go');if(a){e.preventDefault();goTo(a.dataset.goto);return}const b=e.target.closest('.rate button');if(!b)return;const id=b.dataset.id,n=+b.dataset.r;const m=st[id]=st[id]||{};m.r=m.r===n?0:n;delete m.l;save();render()});
+setView(view);
+}
+</script></body></html>
